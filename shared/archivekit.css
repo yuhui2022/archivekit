@@ -1,0 +1,223 @@
+/* ArchiveKit template styles — shared by all apps. */
+
+:root {
+  --ink: #1c2333;
+  --muted: #5b6474;
+  --line: #d9dee7;
+  --bg: #ffffff;
+  --soft: #f4f6f9;
+  --accent: #1f4e79;
+  --accent-soft: #e8eff7;
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.55;
+}
+
+.ak-header, .ak-app, .ak-footer {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.ak-header { padding-top: 28px; padding-bottom: 8px; }
+
+.ak-kicker {
+  margin: 0 0 6px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ak-kicker a { color: var(--accent); text-decoration: none; }
+
+.ak-header h1 { margin: 0 0 4px; font-size: 30px; line-height: 1.2; }
+
+.ak-sub { margin: 0; color: var(--muted); font-size: 16px; }
+
+.ak-app { padding-top: 16px; padding-bottom: 32px; }
+
+.ak-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  margin-bottom: 12px;
+}
+
+.ak-search {
+  flex: 1 1 260px;
+  min-width: 200px;
+  padding: 10px 12px;
+  font-size: 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.ak-search:focus, .ak-filter select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ak-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ak-filter select {
+  padding: 9px 10px;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  max-width: 220px;
+}
+
+.ak-count { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+
+.ak-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.ak-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.ak-table th, .ak-table td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.ak-table thead th {
+  background: var(--soft);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ak-table th.ak-sortable { cursor: pointer; }
+.ak-table th.ak-sortable:hover { background: var(--accent-soft); }
+
+.ak-table tbody tr { cursor: pointer; }
+.ak-table tbody tr:hover { background: var(--accent-soft); }
+
+.ak-table tbody tr:last-child td { border-bottom: none; }
+
+.ak-empty { text-align: center; color: var(--muted); padding: 28px; }
+
+.ak-empty button, .ak-pages button {
+  font-size: 14px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.ak-empty button:hover, .ak-pages button:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.ak-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.ak-pages button:disabled { opacity: 0.45; cursor: default; }
+
+.ak-pages button.ak-current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.ak-gap { color: var(--muted); padding: 0 2px; }
+
+.ak-detail {
+  margin-top: 18px;
+  padding: 16px 18px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.ak-detail dl {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 6px 14px;
+  margin: 0 0 10px;
+}
+
+.ak-detail dt { font-weight: 600; }
+.ak-detail dd { margin: 0; overflow-wrap: anywhere; }
+
+.ak-close {
+  float: right;
+  font-size: 13px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.ak-cite { margin: 0; color: var(--muted); font-size: 13px; }
+
+.ak-loading, .ak-error { color: var(--muted); padding: 24px 0; }
+.ak-error { color: #8b1a1a; }
+
+.ak-footer {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  padding-bottom: 28px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Landing page cards */
+.ak-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.ak-card {
+  display: block;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.ak-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+.ak-card h2 { margin: 0 0 6px; font-size: 19px; }
+.ak-card p { margin: 0; color: var(--muted); font-size: 14px; }
+.ak-card .ak-go { display: block; margin-top: 10px; color: var(--accent); font-weight: 600; }
+
+@media (max-width: 640px) {
+  .ak-detail dl { grid-template-columns: 1fr; gap: 0 0 8px; }
+  .ak-detail dt { margin-top: 8px; }
+}
