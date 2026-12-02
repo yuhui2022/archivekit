@@ -73,14 +73,16 @@ Rules for every task:
   - Done when: both files are in `.kiro/hooks/`, and a test edit shows `tests-after-task` firing.
   - _Requirements: 16.3_
 
-- [ ] 0.7 First commits and push
+- [x] 0.7 First commits and push
+  - **Done 2026-12-02.** Commit `f2f7562` holds `.gitattributes` alone. Commit `be3c8bc` holds the spec, steering, hooks, `package.json`, `package-lock.json` and the new `.gitignore`, and removes the 16 prototype files the owner approved (option A). Both used `Liu Yuhui <2022210271@stu.sufe.edu.cn>`. `git push origin main` was a normal push (no force). It needed no credentials: Git Credential Manager already held a login. Verified from a fresh clone of GitHub: `.kiro/` is at the root with all three spec files, `.gitignore` does not mention `.kiro`, and both CSVs match their pinned SHA-256.
+  - Note: this machine's shell sometimes prints nothing for git commands. Check state with `git ls-remote`, `git rev-parse` or a fresh clone, never by the lack of an error.
   - Commit 1: `.gitattributes` alone. Commit 2: everything else created so far (steering, hooks, specs, `package.json`, `.gitignore`).
   - Before pushing: `git diff origin/main --stat -- '*.csv'` is empty, and `git ls-files --eol apps` shows `-text` for both CSVs.
   - `git push origin main` (no force).
   - Done when: `https://github.com/yuhui2022/archivekit/tree/main/.kiro/specs/archivekit` shows the three spec files, and the two CSV blob hashes on GitHub are unchanged.
   - _Requirements: 15.1, 15.3, 16.1_
 
-**Checkpoint 0:** repository reachable, CSVs byte-identical on GitHub, `.kiro` public.
+**Checkpoint 0: PASSED 2026-12-02.** Repository reachable, CSVs byte-identical on GitHub, `.kiro` public. One item carries into Phase 1: the two hooks have not been seen firing, because hooks load at session start. Open Kiro on `d:\KIRO_WORK\ArchiveKit` for the next session.
 
 ---
 
