@@ -1,18 +1,38 @@
-# Product steering — ArchiveKit
+---
+inclusion: always
+---
 
-## What this is
+# ArchiveKit: product
 
-ArchiveKit turns a research CSV into a searchable, filterable static web
-archive. No backend, no build step. The audience is researchers (historians,
-bibliographers) who have a CSV and want to share it as a usable web page.
+ArchiveKit is a lean, spec-driven template that turns a research CSV into a searchable, filterable, static web archive. It has no backend and deploys to GitHub Pages. It is a Kiroween 2026 entry in the Skeleton Crew category.
 
-## Product rules
+## The claim the project must prove
 
-- The template is the product. A new app must be shippable by adding only a
-  `config.json` and a `data.csv` — never by forking template code.
-- Every record is citable: the detail view always shows the source citation.
-- Data is presented as-is. Never invent, impute or "fix" values. If a value
-  is missing in the source, show it as missing.
-- The UI is in English. Data values stay in their original language.
-- If a feature works for one app but not the other, it does not ship until
-  it works for both (or is explicitly scoped out of the shared template).
+A new archive needs **a CSV and one config file (`archive.config.json`), and no change to shared code.**
+
+Two apps prove it from one foundation:
+
+| App | Data | Rows |
+|---|---|---|
+| Broadcast 1965 (`apps/broadcast-1965/`) | Chinese broadcast stations, FBIS *Broadcasting Stations of the World 1965* | 569 |
+| Ming Print Index (`apps/ming-print-index/`) | Pinyin title index of Ming-dynasty block-print records | 10,021 |
+
+## Where the truth lives
+
+- Requirements: `.kiro/specs/archivekit/requirements.md`
+- Design: `.kiro/specs/archivekit/design.md`
+- Tasks: `.kiro/specs/archivekit/tasks.md`
+
+Work from the task list. Do not add a feature that is not in the requirements. If one is needed, change the spec first and ask the owner.
+
+## Not in scope
+
+Editing records, accounts, any server feature, translating or correcting data, maps, fuzzy search, Traditional/Simplified folding, importing formats other than CSV.
+
+## Performance: search under 1 second, target 200 ms
+
+Hard gate: under 1 second, measured end to end in a browser. 200 ms is the target only. Refer to it by this name, not by a requirement number.
+
+## Deadline
+
+Submission: Devpost, Skeleton Crew, by 4 Dec 2026 14:00 PT (5 Dec 06:00 Beijing). Feature freeze 4 Dec 10:00 Beijing. Cut order if late: Export first, then phrase search. Never cut the performance test.

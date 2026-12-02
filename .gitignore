@@ -1,4 +1,14 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Test output
+test-results/
+playwright-report/
+
+# Logs and OS files
+*.log
 .DS_Store
 Thumbs.db
-node_modules/
-*.log
+
+# NOTE: .kiro/ must never be listed here (competition rule, requirement 15.3).

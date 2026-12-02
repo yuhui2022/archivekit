@@ -1,0 +1,373 @@
+# ArchiveKit: Implementation Plan
+
+Status: **APPROVED** on 2026-12-02. Phase 0 started. Implements `requirements.md` and `design.md` (both approved, with the 2026-12-02 amendments). No application code exists yet.
+
+How to use this list: run each task from the Kiro task list (Requirement 16.4) and tick it here only after its check passes. Tasks marked **[OWNER]** need your account, your login or your decision, and I stop and ask at that point. Tasks marked **[CUT-1]** and **[CUT-2]** are the first and second things to drop if a target time is missed (Export, then phrase search). Nothing else is cut. The performance test (5.2, "Performance: search under 1 second, target 200 ms") stays.
+
+Rules for every task:
+
+- Never edit, clean, deduplicate, trim, translate or truncate any data value, and never edit a `data.csv` (Requirement 2.2, steering `data-integrity.md`).
+- English only in UI text, docs, comments and commit messages (Requirement 15.5).
+- Code, tests and docs are committed together. Each phase ends with a checkpoint: `npm test` passes, and the phase's commits are pushed with plain `git push` (never force).
+- Target times are Beijing time. Deadline: 5 Dec 06:00. Feature freeze: 4 Dec 10:00. Submit by: 4 Dec 22:00.
+
+---
+
+## Phase 0: Repository, steering, first push (target: 2 Dec 19:00)
+
+- [x] 0.1 **[OWNER]** Git identity and login
+  - **Done 2026-12-02.** Identity set in the repository's local git config only (not global): `Liu Yuhui <2022210271@stu.sufe.edu.cn>`, confirmed by the owner. Push login (Git Credential Manager) has not been exercised yet. It is first needed at 0.7, and I stop and ask there if it asks for credentials.
+  - `gh` is not installed on this machine, so use plain git over HTTPS. Git Credential Manager is configured (`credential.helper=manager`).
+  - Run `git config --global user.name` and `user.email`. Both are currently empty.
+  - **Stop and ask you** for the name and email to use on commits. The 30 Nov commits on GitHub use `Liu Yuhui <2022210271@stu.sufe.edu.cn>`. I will not guess.
+  - Ask you to confirm that `git push` over HTTPS to `yuhui2022/archivekit` works from this machine, by letting Git Credential Manager open its sign-in window on the first push.
+  - Done when: `git config user.name` and `user.email` return values and you have confirmed the login method.
+  - _Requirements: 15.1_
+
+- [x] 0.2 Protect line endings and set up the project files
+  - **Done 2026-12-02.** `.gitattributes`, `.gitignore`, `package.json` and `package-lock.json` created. `LICENSE` restored from the remote, unchanged (MIT, "Copyright (c) 2026 Liu Yuhui"). `npm install` works.
+  - Deviation: `csv-parse` is `^7.0.3`, not 5.x, because `npm audit` flagged 5.6.0 (moderate, prototype replacement via the `columns` option). Audit now shows 0 vulnerabilities. The planned options parse both real CSVs correctly (570 and 10,022 rows including the header).
+  - `npm test` exits 0 with zero tests until `repo-rules.test.mjs` lands in 1.6. This is the one place where a pass is "empty", and it is known.
+  - Create `.gitattributes` first, containing only `*.csv -text`. No other rule, so nothing can touch the CSV bytes.
+  - Create `.gitignore` for `node_modules/`, `dist/`, `test-results/`, `playwright-report/`, `*.log`, `.DS_Store`, `Thumbs.db`. It must not exclude `.kiro` or anything in it.
+  - Create `package.json` (`"type": "module"`, `"engines": {"node": ">=22"}`). Put `csv-parse`, `@playwright/test` and `@axe-core/playwright` under `devDependencies`. Add scripts: `validate`, `build`, `serve`, `test`, `test:integrity`, `test:e2e`, `lint:lang`, `verify:apps`, `loc`. Scripts whose code does not exist yet print "not implemented" and exit 1, so nothing passes by accident.
+  - Fetch the existing MIT `LICENSE` from the remote and keep it unchanged. Check that it has the MIT text and a copyright line you approve.
+  - Done when: `git check-attr text apps/broadcast-1965/data.csv` shows `text: unset`, `git check-ignore .kiro` finds nothing, and `npm install` succeeds.
+  - _Requirements: 14.5, 15.2, 15.3_
+
+- [x] 0.3 Connect the local folder to the existing remote without overwriting it
+  - **Done 2026-12-02.** Local `main` is at `origin/main` (`9b88a9f`). Nothing is staged and no commit of mine exists. `git diff origin/main -- apps/*/data.csv` is empty. Raw and filtered blob hashes are equal for both CSVs: `8bed174f…` and `613eac02…`.
+  - **Finding:** the Ming CSV has 40 cells with a bare LF inside a quoted cell, all in `刻书者`. Requirements 1.2, 2.1, 9.1, 14.2, design 6.6 and 8.2, and tasks 1.1, 2.8 and 4.3 are updated. The earlier "40 quoted commas in Ming" was wrong: Ming has no commas, and the 4 quoted commas are in Broadcast `city`.
+  - `git init -b main`, add `origin` as `https://github.com/yuhui2022/archivekit.git`, `git fetch origin`.
+  - Make the local `main` start from `origin/main` with `git reset --mixed origin/main`. This changes only the index. The working files stay as they are. It runs in a fresh repository with no commits of its own.
+  - Run `git status`. Expected: the two `data.csv` files show as **unchanged** (raw bytes equal the remote blobs `8bed174f…` and `613eac02…`). If either shows as modified, stop. Do not commit.
+  - Done when: `git diff origin/main --stat -- apps/*/data.csv` is empty.
+  - _Requirements: 14.5, 15.1_
+
+- [x] 0.4 **[OWNER]** Confirm what the new layout replaces
+  - **Done 2026-12-02. Owner chose option A:** delete all 16 prototype files in the first commits at 0.7, rewrite `.gitignore`. Reason given: the prototype site has no users and about 5 hours of downtime until 1.8 is acceptable. Everything stays in git history.
+  - Show you the list from `git status`: files from the 30 Nov prototype that disappear from the working tree or are rewritten. Expected list:
+    - deleted: `shared/archivekit.js`, `shared/archivekit.css`, `apps/*/config.json`, `apps/*/index.html`, `.kiro/specs/archivekit-template/*`, `.kiro/hooks/csv-check.json`, `docs/kiro-usage.md`
+    - rewritten: `README.md`, `index.html`, `.gitignore`, `.kiro/steering/product.md`, `structure.md`, `tech.md`
+  - Everything stays in git history. Nothing is force-pushed.
+  - Wait for your "yes". If you want any prototype file kept (for example the prototype spec as history evidence), I keep it and adjust.
+  - _Requirements: 15.1, 16.1_
+
+- [x] 0.5 Write the steering files (6) in `.kiro/steering/`
+  - **Done 2026-12-02.** All six exist with the planned inclusion modes (`citations.md` uses `fileMatchPattern: ["apps/**", "README.md", "index.html"]`, checked against the Kiro docs). A seventh, manual file `readme-kiro-evidence.md`, replaces the "user triggered" hook (see 0.6).
+  - `product.md` (always): purpose, Skeleton Crew claim, the two apps.
+  - `tech.md` (always): decisions D1 to D10, Node is build-time only, no `innerHTML`, no new dependency without a spec change.
+  - `structure.md` (always): layout from design section 3 and the app-folder rule.
+  - `data-integrity.md` (always): the never-alter rule and the quirk list from requirements 1.2.
+  - `language-policy.md` (always): English everywhere except data, original headers and the Ming citation.
+  - `citations.md` (`fileMatch`: `apps/**`, `README.md`, `index.html`): the two exact citation strings and the three-way licence split, copied verbatim from design section 10.2.
+  - Done when: each file exists with the inclusion mode above, and `npm run lint:lang` rules (task 1.5) apply to them.
+  - _Requirements: 16.2, 10.5, 15.5_
+
+- [x] 0.6 Create the two hooks that need no other code, with the Kiro hook tool
+  - **Done 2026-12-02, with deviations (design 10.3 is updated).** The plan named `readme-kiro-evidence` as a user-triggered hook. This Kiro version has no such event, so it became the manual steering file `#readme-kiro-evidence`. I created `tests-after-task` (`PostTaskExec`, agent prompt) and added `tests-gate-on-stop` (`Stop`, runs `npm test`, exit 1 keeps the agent working). The hook tool wrote them to `d:\KIRO_WORK\.kiro\hooks` (the folder Kiro had open), and I moved them into `ArchiveKit/.kiro/hooks/`.
+  - **Not verified:** that either hook fires. Hooks load at session start, so they cannot run in the session that created them. Open Kiro on `d:\KIRO_WORK\ArchiveKit` for the next session. The check "a test edit shows `tests-after-task` firing" moves to the start of Phase 1.
+  - `tests-after-task`: after a spec task executes, run `npm test`.
+  - `readme-kiro-evidence`: user-triggered. Asks the agent to rebuild the README "How Kiro was used" section from `.kiro/` contents.
+  - Confirm the hook file format in this Kiro version. If an event is not available, record the substitute in the hook description.
+  - Done when: both files are in `.kiro/hooks/`, and a test edit shows `tests-after-task` firing.
+  - _Requirements: 16.3_
+
+- [ ] 0.7 First commits and push
+  - Commit 1: `.gitattributes` alone. Commit 2: everything else created so far (steering, hooks, specs, `package.json`, `.gitignore`).
+  - Before pushing: `git diff origin/main --stat -- '*.csv'` is empty, and `git ls-files --eol apps` shows `-text` for both CSVs.
+  - `git push origin main` (no force).
+  - Done when: `https://github.com/yuhui2022/archivekit/tree/main/.kiro/specs/archivekit` shows the three spec files, and the two CSV blob hashes on GitHub are unchanged.
+  - _Requirements: 15.1, 15.3, 16.1_
+
+**Checkpoint 0:** repository reachable, CSVs byte-identical on GitHub, `.kiro` public.
+
+---
+
+## Phase 1: Build pipeline and first deploy (target: 3 Dec 00:00)
+
+- [ ] 1.1 CSV reader and independent test reader
+  - `shared/build/csv.mjs`: wrap `csv-parse/sync` with `bom: true, trim: false, cast: false, relax_column_count: false, skip_empty_lines: true`. Return headers and rows as strings. This is the only file that imports `csv-parse`.
+  - `shared/test/helpers/rfc4180.mjs`: a separate 30-line reader used by tests only.
+  - Tests (`csv.test.mjs`): BOM, CRLF, LF, quoted comma, doubled quote, embedded newline (bare LF stays LF, CRLF stays CRLF inside a cell, in a CRLF file), leading zeros, Chinese, empty cells, ragged row fails. Both readers agree on every fixture and on both real CSVs.
+  - _Requirements: 2.1, 2.2, 14.1_
+
+- [ ] 1.2 Config validator
+  - `shared/build/config.mjs` per design section 4, returning every problem with its JSON path.
+  - Document the fields in `shared/schema/archive.config.schema.json`.
+  - Tests (`config.test.mjs`): a valid config passes, and one invalid fixture per rule fails with the expected path (missing header, duplicate key, no or two `title` columns, `facet` on a number, `range` on a text, bad `defaultSort`, `id` not equal to folder name, bad `pageSize`, unknown field).
+  - _Requirements: 1.1 to 1.6, 14.1_
+
+- [ ] 1.3 Build report
+  - `shared/build/report.mjs`: rows, SHA-256, per-column missing, distinct and longest value (length, row, title of that row), exact duplicates with row numbers, empty-title rows, `expectAscii` counts, warnings.
+  - Tests (`report.test.mjs`) on small fixtures, then a check on both real CSVs against the numbers in requirements 1.2.
+  - _Requirements: 2.3, 2.4, 2.9, 11.5, 12.8_
+
+- [ ] 1.4 Emit and CLI
+  - `shared/build/emit.mjs` and `cli.mjs`: `validate`, `build --app <id>|--all --out dist`. Write `data/records.json`, `data/meta.json`, the original CSV, the HTML shell with escaped title and description, `assets/` (runtime files copied unchanged), `.nojekyll`, and the root `index.html`.
+  - Fail on: row-count mismatch, SHA-256 mismatch, bad number cell, missing header (with messages from the design).
+  - Deterministic output: no timestamps, fixed key order, LF, no BOM in JSON.
+  - Tests (`emit.test.mjs`): build twice and compare hashes; a failing fixture per failure mode; `dist/…/<id>.csv` is byte-identical to the source.
+  - Add `serve.mjs` (`--base /archivekit`).
+  - _Requirements: 1.1, 2.5 to 2.8, 8.1, 8.7_
+
+- [ ] 1.5 Language lint and the two hooks that use it
+  - `shared/build/lint-lang.mjs` per design section 9. Test with one passing and one failing fixture.
+  - Create hooks `validate-config-on-save` (`PostFileSave`, runs `npm run validate`) and `lint-language-on-save` (`PostFileSave`, runs `npm run lint:lang`) with the Kiro hook tool. These give feedback only (design 10.3). Extend the `tests-gate-on-stop` command to `npm test && npm run validate && npm run lint:lang`, which is the part that blocks.
+  - Done when: `tests-gate-on-stop` fails on a deliberately broken temporary config, and the hook files exist. Whether the save hooks fire is recorded as observed, not assumed.
+  - _Requirements: 15.5, 16.3_
+
+- [ ] 1.6 Repository rules test, first version
+  - `tests/repo-rules.test.mjs`: layout from 15.4, MIT text in `LICENSE`, `.kiro` exists and is not ignored, `.gitattributes` has `*.csv -text`, git blob hashes of both CSVs equal the pinned values, app folders hold only allowed files, no app-specific strings in `shared/runtime` and `shared/build`, no package or `node:` import in `shared/runtime`, no analytics strings.
+  - Later tasks extend it (README rules in 5.6).
+  - _Requirements: 13.1, 14.4, 14.5, 15.2 to 15.4, 8.6, 8.7_
+
+- [ ] 1.7 Landing page
+  - Hand-written root `index.html`: English text, relative links to both apps, no external resources, no inline script or style, a short line per app and a link to the repository.
+  - Test: both link targets exist in `apps/` (part of `repo-rules.test.mjs`).
+  - _Requirements: 8.4, 8.6_
+
+- [ ] 1.8 CI workflow and first deploy of the landing page
+  - `.github/workflows/pages.yml` per design section 7: `test` job (`npm ci`, `npm test`, `npm run build`), `deploy` job with `actions/upload-pages-artifact` and `actions/deploy-pages`, permissions `pages: write`, `id-token: write`. At this stage `build` outputs the landing page, and apps are added as their configs land. The e2e step is added in 5.3.
+  - Commit and `git push origin main`. Confirm that the commit containing `pages.yml` is on `main`.
+  - **[OWNER] Do this right after I tell you the push is done:** on GitHub open `yuhui2022/archivekit` → Settings → Pages → Build and deployment → Source → choose **GitHub Actions**. Do not do it earlier, because the setting has no workflow to run before `pages.yml` is on `main`. I then ask you to re-run the workflow (Actions tab → latest run → Re-run all jobs), or I push an empty commit.
+  - Pages is already enabled for the prototype, so the prototype site may be unavailable or stale until the first deploy succeeds.
+  - Done when: `https://yuhui2022.github.io/archivekit/` shows the new landing page.
+  - _Requirements: 8.3, 14.3_
+
+**Checkpoint 1:** `npm test` passes, CI is green, the landing page is live at the lowercase URL.
+
+---
+
+## Phase 2: Runtime in `shared/runtime/` (target: 3 Dec 14:00)
+
+All runtime files are plain browser ES modules. They import no package and no `node:` module. A small fixture archive (`shared/test/fixtures/third-archive/`, 30 rows with Chinese, quoted commas, missing values, a 600-character value and a number column) is the test subject in this phase, so the runtime is verified before any real app exists.
+
+- [ ] 2.1 `store.mjs`
+  - Fetch `records.json` and `meta.json`. Build the haystack (lowercase, `\u0001` between cells), per-facet value IDs and dictionaries, number arrays with `NaN` for missing.
+  - Tests: index sizes, missing handling, values untouched.
+  - _Requirements: 2.2, 3.2_
+
+- [ ] 2.2 `query.mjs`: search, filters, facet counts
+  - Fail-mask algorithm from design 6.3. Text terms AND-ed, no cross-column match, facet counts with the other filters applied, "(not listed)" facet value, range with and without `missing`.
+  - Tests (`query.test.mjs`): each rule above, Chinese substring, case-insensitive Latin, 31-constraint limit message, results equal a naive brute-force implementation on the real Ming data (a property check, 200 random queries).
+  - _Requirements: 3.1 to 3.5, 4.1 to 4.5, 14.1_
+
+- [ ] 2.3 **[CUT-2]** Quoted-phrase search
+  - Extend the term parser: `"pi tan"` is one phrase term. Unmatched quote is an ordinary character.
+  - Tests: phrase vs two terms on the real Ming data.
+  - If cut: remove 3.9 from the Ming help text and note it in the README.
+  - _Requirements: 3.9_
+
+- [ ] 2.4 Sorting
+  - Numeric and code-unit text comparison, missing last in both directions, ties by row number.
+  - Tests (`sort.test.mjs`): ascending and descending, missing placement, stability, number columns are numeric (`9` before `10`).
+  - _Requirements: 5.2_
+
+- [ ] 2.5 `urlstate.mjs`
+  - `parse` and `serialize` per design 6.2. Unknown keys, bad numbers and out-of-range pages are dropped. Record route `#/r/<n>` keeps list parameters.
+  - Tests (`urlstate.test.mjs`): round trip, Chinese values, empty value for "(not listed)", `min..max`, `..max`, `missing`, garbage input.
+  - _Requirements: 6.1 to 6.3, 5.5_
+
+- [ ] 2.6 `dom.mjs`, shell and router (`app.mjs`)
+  - `h()` helper with text nodes only. Router for list, record, data. Load and error states (fetch failure names the file), `<noscript>`, focus handling, strict CSP meta tag, all asset URLs relative.
+  - Test (`dom.test.mjs` with a minimal DOM stub, or in e2e): text with `<script>` and `&` is shown as text.
+  - _Requirements: 8.2, 8.6, 9.1_
+
+- [ ] 2.7 `views/list.mjs`: search, filters, results, pager
+  - Search box with 50 ms debounce and highlighting, facet fieldsets with the 50-value cap and a find box, range inputs with a "not listed only" checkbox, clear-all control, empty state showing active filters, `role="status"` result count, sortable table headers with `aria-sort`, 50-row pager. Long values wrap (`overflow-wrap: anywhere`).
+  - _Requirements: 3.1, 3.6, 4.1 to 4.8, 5.1, 5.2, 5.4, 9.1_
+
+- [ ] 2.8 `views/record.mjs`
+  - Every column with English label, original value (line breaks inside a value shown as line breaks), `lang` attribute, gloss next to a value when configured, "not listed" marker, the citation verbatim, back link that restores the list.
+  - _Requirements: 5.3 to 5.6, 9.4_
+
+- [ ] 2.9 `views/data.mjs`: "Data and sources" page
+  - From `meta.json`: citation, row count, column dictionary (label, original header, type, missing, distinct, longest), duplicates with row numbers, empty-title rows, non-ASCII counts, `qualityNotes` beside the matching numbers, link to the original CSV.
+  - _Requirements: 10.1 to 10.4, 2.3_
+
+- [ ] 2.10 `archive.css` and design tokens
+  - Custom properties for colour, spacing and type. System CJK font stack. Focus ring. Table to stacked cards below 600 px. Dimmed zero-count facet values. No horizontal scroll at 360 px. No external fonts.
+  - Colour pairs verified for 4.5:1 contrast with a small script in the test suite.
+  - _Requirements: 9.1 to 9.4_
+
+- [ ] 2.11 **[CUT-1]** `export.mjs`
+  - CSV text from the filtered ids in current order, original headers and all columns, RFC 4180 quoting, CRLF, UTF-8 BOM. Download button on the list view.
+  - Tests (`export.test.mjs`): quoting, BOM, CRLF, round trip through the independent reader.
+  - If cut: remove Requirement 7 from the demo script and README, and record the cut in `requirements.md` section 4.
+  - _Requirements: 7.1, 7.2_
+
+- [ ] 2.12 Playwright setup and runtime smoke test on the fixture archive
+  - `playwright.config.mjs` (Chromium only, `webServer` runs `npm run serve`). Install Chromium.
+  - `tests/e2e/runtime.spec.mjs` on the fixture archive: search, filter, sort, page, open a record, back, shared URL restores the view, a 600-character value does not widen the page.
+  - If Chromium cannot be installed on this machine, run e2e in CI only and record that in the README.
+  - _Requirements: 3.1, 4.3, 5.x, 6.2, 9.3_
+
+**Checkpoint 2:** unit tests and runtime smoke test pass on the fixture archive. You review the fixture build in a browser.
+
+---
+
+## Phase 3: Broadcast 1965 app (target: 3 Dec 18:00)
+
+- [ ] 3.1 **[OWNER]** Write and approve the app spec `.kiro/specs/broadcast-1965/`
+  - Create `requirements.md`, `design.md`, `tasks.md`, short. The first lines name `.kiro/specs/archivekit/` as the template spec. Requirements cite Core requirement numbers and add only Requirement 11's acceptance criteria and its test list. No shared code is forked.
+  - Wait for your approval before 3.2.
+  - _Requirements: 16.1, 11.x_
+
+- [ ] 3.2 App config
+  - `apps/broadcast-1965/archive.config.json`: the 6 columns, English labels with units (`Power (W)`, `Wavelength (m)`, `Frequency (kHz)`), searchable `city`, `station`, `ownership`, facets for city and ownership, ranges for power, frequency and wavelength, `expectRows: 569`, `sha256` pinned, citation string verbatim.
+  - If any needed behaviour is missing, change `shared/` (never the app folder), add a Core test, add a task to the Core list, and run `npm run verify:apps`.
+  - Done when: `npm run build -- --app broadcast-1965` succeeds and the folder holds only the allowed files.
+  - _Requirements: 11.1 to 11.3, 11.6, 1.x, 2.7, 2.8_
+
+- [ ] 3.3 Integrity expectations and test for Broadcast
+  - `tests/integrity/broadcast-1965.expected.json` and `integrity.test.mjs` per design 8.2: pinned SHA-256, 569 rows, 273 empty `power_w`, rows 182 and 183 identical, row 516 has an empty `station` (TIENTSIN, 920 kHz), exactly 4 `city` cells with a comma, independent-reader cell comparison, served CSV byte-identical.
+  - Create the hook `integrity-on-data-change` with the Kiro hook tool (`PostFileSave`, runs `npm run test:integrity` when a CSV, config or expectation file is saved). The blocking check is the integrity test inside `npm test`, which `tests-gate-on-stop` runs.
+  - Done when: changing one byte in a copy of `data.csv` makes the test fail (checked on a temporary copy, never on the real file).
+  - _Requirements: 14.2, 11.4, 11.5, 16.3_
+
+- [ ] 3.4 Browser tests for Broadcast
+  - `tests/e2e/broadcast-1965.spec.mjs`: search `peking`, filter by ownership, frequency range, "not listed" for power, record view shows the citation verbatim, Data page shows 273 of 569, the duplicate rows 182 and 183 and the empty-station row 516, footer citation.
+  - axe check on list, record and Data views (no serious or critical).
+  - _Requirements: 11.x, 10.x, 9.5_
+
+- [ ] 3.5 Add to CI and push
+  - `build --all` now includes the app. Commit and push. Check the live URL `https://yuhui2022.github.io/archivekit/apps/broadcast-1965/`.
+  - _Requirements: 8.2, 8.3_
+
+**Checkpoint 3:** Broadcast 1965 is live, tests pass, you review it.
+
+---
+
+## Phase 4: Ming Print Index app (target: 3 Dec 23:00)
+
+- [ ] 4.1 **[OWNER]** Write and approve the app spec `.kiro/specs/ming-print-index/`
+  - Same rules as 3.1. App-specific criteria come from Requirement 12: the 11 labels, the two glosses, the 4,441-value Printer facet, the row 1872 report, the simplified-character help text.
+  - Wait for your approval before 4.2.
+  - _Requirements: 16.1, 12.x_
+
+- [ ] 4.2 App config
+  - `apps/ming-print-index/archive.config.json`: 11 columns with the exact labels from requirement 12.1, `header` values in Chinese, `lang: zh-Hant` on Chinese text columns, `expectAscii` on `书名拼音`, searchable title, pinyin, county, printer, facets for Pinyin Initial, Source Section, Source, County, Printer, glosses for the two Source values, `qualityNotes` containing the "error in the source index, not in the CSV" statement for the pinyin column, `expectRows: 10021`, `sha256` pinned, citation string verbatim, default sort by Title in Pinyin.
+  - Changes the app needs that the template lacks (for example `ui.helpText` for the traditional-character note) go into `shared/` with a Core test. The Broadcast app is then re-verified (task 4.6).
+  - _Requirements: 12.1 to 12.6, 12.9_
+
+- [ ] 4.3 Integrity expectations and test for Ming
+  - `tests/integrity/ming-print-index.expected.json`: pinned SHA-256, 10,021 rows, the 5 adjacent duplicate pairs, 45 non-ASCII pinyin rows, row 1872 has title `高季迪賦姑蘇雜咏一卷` and a pinyin of exactly 665 characters (SHA-256 of that value pinned), independent-reader comparison of all 110,231 cells, exactly 40 `刻书者` cells with a bare LF kept as bare LF, served CSV byte-identical.
+  - _Requirements: 14.2, 12.8_
+
+- [ ] 4.4 Browser tests for Ming
+  - `tests/e2e/ming-print-index.spec.mjs`: Chinese search, pinyin search, Printer facet cap with find box, "not listed" for County and Printer, glosses next to the two Source values, labels match the approved table, record 1872 shows the full 665-character value and does not widen the page at 360 px, Data page reports 5 duplicate pairs, 45 non-ASCII rows and the 665-character value with the source-error note, footer and record citation verbatim.
+  - axe check on list, record and Data views.
+  - _Requirements: 12.x, 10.x, 9.x, 4.8_
+
+- [ ] 4.5 Add to CI and push
+  - Check the live URL `https://yuhui2022.github.io/archivekit/apps/ming-print-index/`.
+  - _Requirements: 8.2, 8.3_
+
+- [ ] 4.6 Cross-app re-verification
+  - Create `npm run verify:apps`: build both apps, run unit, integrity and e2e tests against both.
+  - Run it after every `shared/` change made in Phase 4, and once more at the end of the phase. A task that changes `shared/` is not ticked until it passes.
+  - Done when: it passes, and `git diff` shows no change under `apps/broadcast-1965/` caused by the Ming work (the Broadcast folder is untouched by Phase 4).
+  - _Requirements: 13.1, 13.2_
+
+**Checkpoint 4:** both apps live. You review both. Start the video script.
+
+---
+
+## Phase 5: Proof, quality gates, README (target: 4 Dec 10:00, feature freeze)
+
+- [ ] 5.1 Third-archive proof
+  - `third-archive.test.mjs`: copy the fixture archive into a temporary `apps/` folder, run the unmodified Core build, assert it produces a working archive, then delete the copy.
+  - Write `docs/make-your-own.md` (and put the same steps in the README) and follow it once from a clean folder, timing it. It must take under 15 minutes.
+  - _Requirements: 13.2, 13.4_
+
+- [ ] 5.2 **Performance: search under 1 second, target 200 ms** (end-to-end test, kept, minimum version)
+  - `tests/e2e/latency.spec.mjs` per design 8.1: load time and 30 keystroke-to-render samples on the Ming app in Chromium. Fail when the median or the load time is over 1,000 ms. Warn over 200 ms. Write `test-results/latency.json`.
+  - Record the median, the worst sample and the machine in the README.
+  - If search plus rendering is slower than 1 s, fix the cause (render fewer rows or facet items, or update counts in place) before anything else in this phase.
+  - Hard gate: under 1 second. Target only: 200 ms.
+  - _Requirements: 3.7 (Performance: search under 1 second, target 200 ms)_
+
+- [ ] 5.3 Static-only and sub-path tests
+  - `static-only.spec.mjs`: serve `dist/` with `python -m http.server` and run a search and a filter in both apps (no Node server).
+  - `subpath.spec.mjs`: serve under `/archivekit/` and load both apps. `offline.spec.mjs`: load, go offline, search and filter still work.
+  - `repo-rules.test.mjs` additions: `dist/` has no `node_modules`, `package.json` or `csv-parse`.
+  - Add the Playwright step to the CI `test` job, with the Python static server available.
+  - _Requirements: 8.2, 8.5, 8.7, 8.8, 14.3_
+
+- [ ] 5.4 Accessibility and responsive pass
+  - axe on every view in both apps at 1280 px and 360 px. Keyboard-only walkthrough with a written checklist. Fix serious and critical findings.
+  - _Requirements: 9.1 to 9.5_
+
+- [ ] 5.5 Line counts
+  - `npm run loc` prints line counts for each app folder (excluding the CSV) and for `shared/`. A test checks that the README table matches.
+  - _Requirements: 13.3_
+
+- [ ] 5.6 README
+  - Purpose, Skeleton Crew framing, live links (lowercase URLs), the one build command `npm run build` and a note that a template user needs Node 22 to run it but nobody needs Node to view or host the output, "Make your own archive", line-count table, test and latency results, known limits (simplified characters do not match traditional text, no variant folding).
+  - **Licence section** with the three statements separately, using the exact wording in design 10.2. It must not contain "MIT covers everything" or "no licence is claimed for either dataset".
+  - Both citation strings verbatim.
+  - "How Kiro was used": links to every spec, steering file and hook, and what each did, written from what actually happened in this project. Build it with the `readme-kiro-evidence` hook, then edit by hand.
+  - Extend `repo-rules.test.mjs`: three licence statements present, banned sentences absent, citations present, build command and Node note present.
+  - _Requirements: 10.5, 13.3 to 13.5, 15.6, 15.7, 16.5_
+
+- [ ] 5.7 Cold-start check
+  - In a fresh temporary folder: `git clone https://github.com/yuhui2022/archivekit.git`, `npm ci`, `npm test`, `npm run build`, serve `dist/`, and open both apps. Write down every step that needed knowledge outside the README, then fix the README.
+  - _Requirements: 13.4, 14.3_
+
+- [ ] 5.8 Final CI and live check
+  - Push. Confirm CI is green and both apps and the landing page work at the three lowercase URLs, including a shared record URL and a filtered URL opened in a new tab.
+  - Confirm the repository settings: public, MIT shown by GitHub, `.kiro` visible at the root, two app folders under `apps/`.
+  - _Requirements: 8.x, 15.1 to 15.4_
+
+**FEATURE FREEZE (4 Dec 10:00):** after this, only bug fixes and submission work.
+
+---
+
+## Phase 6: Submission (target: submit 4 Dec 22:00, deadline 5 Dec 06:00)
+
+- [ ] 6.1 Demo script and recording **[OWNER]**
+  - I write a script that fits 2 minutes 30 seconds: both apps, a search and a filter in each, the Data page quirk reports (Broadcast rows 182/183 and 516, Ming row 1872), the "make a third archive from a CSV" step, a glimpse of `.kiro/` (specs, steering, hooks).
+  - You record it. The video must be under 3 minutes.
+  - _Requirements: 17.3_
+
+- [ ] 6.2 Upload to YouTube **[OWNER]**
+  - Set visibility to Public. Check it plays while logged out. Keep the URL.
+  - _Requirements: 17.2_
+
+- [ ] 6.3 Write-up and description
+  - Text description for Devpost (what, who for, how it works). The Kiro write-up is derived from the README "How Kiro was used" section so the two stay consistent. English only. Licence wording is the three-way split.
+  - _Requirements: 17.2, 17.4_
+
+- [ ] 6.4 Pre-submission checklist
+  - Verify each Devpost requirement against the live repository: public GitHub repo (not GitLab or Bitbucket), MIT licence, `/.kiro` at the root and not in `.gitignore`, two separate app folders, working GitHub Pages URLs, text description, public YouTube video under 3 minutes, Kiro write-up.
+  - Open the repository in a private browser window and check each item.
+  - _Requirements: 15.x, 16.x, 17.2_
+
+- [ ] 6.5 Submit **[OWNER]**
+  - Submit on Devpost for the Skeleton Crew category by 4 Dec 22:00 Beijing. The deadline is 5 Dec 06:00 Beijing (4 Dec 14:00 PT). The blog post is not part of this plan.
+  - _Requirements: 17.1_
+
+---
+
+## Traceability
+
+| Requirement | Tasks |
+|---|---|
+| 1 Config | 1.2, 1.4, 3.2, 4.2 |
+| 2 Ingestion | 1.1, 1.3, 1.4, 3.3, 4.3 |
+| 3 Search | 2.1, 2.2, 2.3 (3.9), 2.7, 5.2 (3.7, Performance: search under 1 second, target 200 ms) |
+| 4 Filters | 2.2, 2.7 |
+| 5 List and record | 2.4, 2.7, 2.8 |
+| 6 URL state | 2.5, 2.12 |
+| 7 Export | 2.11 (CUT-1) |
+| 8 Deployment | 1.4, 1.6, 1.7, 1.8, 5.3 |
+| 9 Accessibility | 2.6, 2.10, 5.4 |
+| 10 Data page and licence | 2.9, 5.6 |
+| 11 Broadcast | 3.1 to 3.5 |
+| 12 Ming | 4.1 to 4.5 |
+| 13 Reuse proof | 1.6, 4.6, 5.1, 5.5, 5.6 |
+| 14 Quality gates | 0.2, 1.6, 3.3, 4.3, 5.3, 5.7 |
+| 15 Repository | 0.1 to 0.4, 0.7, 1.6, 5.6, 5.8 |
+| 16 Kiro usage | 0.5, 0.6, 1.5, 3.1, 3.3, 4.1, 5.6 |
+| 17 Submission | 5.8, 6.1 to 6.5 |

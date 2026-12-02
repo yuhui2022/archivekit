@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run unit and rules tests before the agent stops",
+      "trigger": "Stop",
+      "description": "When the agent ends its turn, run npm test. A failing test exits 1, which keeps the agent working with the failure output as the reason.",
+      "action": {
+        "type": "command",
+        "command": "npm test 1>&2",
+        "timeout": 120
+      }
+    }
+  ]
+}

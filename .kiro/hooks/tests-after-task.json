@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Tests and rules after each spec task",
+      "trigger": "PostTaskExec",
+      "description": "After a spec task runs, remind the agent of the pass criteria before it ticks the task in tasks.md.",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec task has just run. Before you mark it done in .kiro/specs/archivekit/tasks.md: (1) run `npm test` and report the result, (2) if you changed anything under shared/, also run `npm run verify:apps` once it exists and make sure both apps still pass, (3) confirm no apps/*/data.csv was touched: `git diff --stat -- apps/*/data.csv` must be empty and `git hash-object --no-filters` must still give 8bed174f40c537d70e8f95fb68eb56b2ec8eea7f (Broadcast) and 613eac020b333fbd85b0d8ccab9a4f767b7e4942 (Ming), (4) tick the task only if all of this passes, and write any deviation from the spec into the task. Never edit, clean, deduplicate, trim or translate a data value."
+      }
+    }
+  ]
+}
