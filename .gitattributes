@@ -1,0 +1,3 @@
+# Never let git rewrite line endings in data files.
+# The CSV bytes are pinned by SHA-256 and by git blob hash (requirement 14.5).
+*.csv -text
