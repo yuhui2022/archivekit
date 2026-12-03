@@ -170,7 +170,7 @@ Rules for every task:
     - No build change was needed: `emitRoot` (task 1.4) already copies `index.html` to `dist/`. A build run into a temporary folder produced a byte-identical copy and `.nojekyll`. `npm test`: 208 tests, 207 pass, 0 fail, 1 TODO (`README.md`).
   - _Requirements: 8.4, 8.6_
 
-- [-] 1.8 CI workflow and first deploy of the landing page
+- [x] 1.8 CI workflow and first deploy of the landing page
   - `.github/workflows/pages.yml` per design section 7: `test` job (`npm ci`, `npm test`, `npm run build`), `deploy` job with `actions/upload-pages-artifact` and `actions/deploy-pages`, permissions `pages: write`, `id-token: write`. At this stage `build` outputs the landing page, and apps are added as their configs land. The e2e step is added in 5.3.
   - Commit and `git push origin main`. Confirm that the commit containing `pages.yml` is on `main`.
   - **[OWNER] Do this right after I tell you the push is done:** on GitHub open `yuhui2022/archivekit` → Settings → Pages → Build and deployment → Source → choose **GitHub Actions**. Do not do it earlier, because the setting has no workflow to run before `pages.yml` is on `main`. I then ask you to re-run the workflow (Actions tab → latest run → Re-run all jobs), or I push an empty commit.
@@ -186,7 +186,7 @@ Rules for every task:
     - Test added to `tests/repo-rules.test.mjs` (requirement 14.3, "block deployment when any test fails"): `deploy` has `needs: test`, the permissions are `pages: write` and `id-token: write` on `deploy` only, the `test` job has the three run steps, every `uses:` is an `actions/*` action with a version, and no `secrets.` reference. The check is textual (no YAML parser, no new dependency) and has a self-check test.
     - Check at this stage: `npm run build` exits 0 and writes `dist/index.html` and `dist/.nojekyll`; the two apps are skipped with a `note:` because their configs do not exist yet. `dist/` is ignored by git (`.gitignore` line 3).
     - Commits pushed to `origin/main`: `37d9e94` (tasks 1.1 to 1.8: pipeline, lint, landing page, `pages.yml`, tests, hooks) and a second commit that adds only this line to `tasks.md`. Both use `Liu Yuhui <2022210271@stu.sufe.edu.cn>`. `.kiro/specs/archivekit/tasks.meta.json` (Kiro's own task-run log) was left uncommitted; the owner decided it must not be committed, so `.gitignore` now ignores `.kiro/specs/*/tasks.meta.json` (that pattern only).
-    - Owner step still open: Settings → Pages → Source → GitHub Actions, after the push. The first run may fail at the deploy step before that setting is changed.
+    - Owner step done 3 Dec 2026: Pages Source is GitHub Actions. An empty commit (`07db494`) triggered Pages run #3, which completed successfully in 34 s (jobs `test` and `deploy`). Live check on 3 Dec 2026: `https://yuhui2022.github.io/archivekit/` returns 200 and serves the new landing page (968 bytes, same as `index.html`). `apps/broadcast-1965/` and `apps/ming-print-index/` return 404 because the app configs do not exist yet (tasks 3.2 and 4.2). That is expected, not a deploy failure. `npm test`: 211 tests, 210 pass, 0 fail, 1 todo (the `README.md` layout check, task 5.6).
   - _Requirements: 8.3, 14.3_
 
 **Checkpoint 1:** `npm test` passes, CI is green, the landing page is live at the lowercase URL.
