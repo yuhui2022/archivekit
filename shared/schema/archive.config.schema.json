@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "archive.config.schema.json",
+  "title": "ArchiveKit dataset config",
+  "description": "Documents archive.config.json. The build checks it with shared/build/config.mjs, which also enforces the rules JSON Schema cannot express: the id equals the app folder name, every header exists in the CSV, keys are unique, exactly one column has role \"title\", and defaultSort names a sortable column.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "description", "source", "columns"],
+  "properties": {
+    "id": {
+      "description": "App id. Must equal the name of the app folder.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "title": {
+      "description": "App title shown in the page header. English.",
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "description": "One or two sentences about the archive. English.",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["csv", "citation"],
+      "properties": {
+        "csv": {
+          "description": "File name of the CSV inside the app folder. No folder part.",
+          "type": "string",
+          "pattern": "^[^\\\\/]+$"
+        },
+        "originalFileName": {
+          "description": "Name the CSV had when it was supplied. Shown on the Data page.",
+          "type": "string",
+          "minLength": 1
+        },
+        "expectRows": {
+          "description": "Number of data rows (header not counted). The build fails when the CSV has a different number. Optional.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "description": "SHA-256 of the CSV bytes, 64 lowercase hex digits. The build fails when it differs. Optional.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "citation": {
+          "description": "Source citation. Shown verbatim on the record view and the Data page.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "searchPlaceholder": {
+          "description": "Placeholder text of the search box.",
+          "type": "string",
+          "minLength": 1
+        },
+        "pageSize": {
+          "description": "Rows per result page. Default 50.",
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 200
+        }
+      }
+    },
+    "defaultSort": {
+      "description": "Key of the column the list is sorted by when the visitor has chosen no sort, or null for CSV order. The column must have \"sort\": true. Default null.",
+      "type": ["string", "null"]
+    },
+    "columns": {
+      "description": "One entry per CSV column the app uses, in display order. Exactly one column has role \"title\". Keys and headers are unique.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["header", "key", "label", "type"],
+        "properties": {
+          "header": {
+            "description": "Exact header text in the CSV. May contain any language. Never shown as the label.",
+            "type": "string",
+            "minLength": 1
+          },
+          "key": {
+            "description": "Short id used in URLs. Unique. Not derived from the header.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "label": {
+            "description": "English label shown in the UI.",
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "description": "\"number\" cells match ^-?\\d+(\\.\\d+)?$ or are empty.",
+            "enum": ["text", "number", "category"]
+          },
+          "search": {
+            "description": "The column joins the text search index. Default false.",
+            "type": "boolean"
+          },
+          "filter": {
+            "description": "\"facet\" is allowed on category columns only. \"range\" is allowed on number columns only. Default null.",
+            "enum": ["facet", "range", null]
+          },
+          "sort": {
+            "description": "The visitor can sort by this column. Default false.",
+            "type": "boolean"
+          },
+          "role": {
+            "description": "\"title\" is the link cell (exactly one column). \"subtitle\" columns appear in the results table. \"detail-only\" columns appear only on the record view. Default \"detail-only\".",
+            "enum": ["title", "subtitle", "detail-only"]
+          },
+          "lang": {
+            "description": "BCP 47 language tag of the cell text, for example \"en\" or \"zh-Hant\". Default \"en\".",
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+          },
+          "expectAscii": {
+            "description": "The build report counts rows with non-ASCII characters in this column. Default false.",
+            "type": "boolean"
+          },
+          "glosses": {
+            "description": "Maps a stored value to an English gloss shown next to it. Display only. Stored values never change.",
+            "type": "object",
+            "additionalProperties": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "qualityNotes": {
+      "description": "Explanations shown beside the build report numbers on the Data page. Default none.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["about", "text"],
+        "properties": {
+          "about": {
+            "description": "Key of the column the note is about.",
+            "type": "string"
+          },
+          "text": {
+            "description": "The note. English.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

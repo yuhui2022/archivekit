@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Language policy check on save",
+      "trigger": "PostFileSave",
+      "description": "Feedback only. After a source, style, page, Markdown or JSON file is saved, run npm run lint:lang. The blocking check is tests-gate-on-stop.",
+      "matcher": "\\.(mjs|css|html|md|json)$",
+      "action": {
+        "type": "command",
+        "command": "npm run lint:lang",
+        "timeout": 60
+      }
+    }
+  ]
+}

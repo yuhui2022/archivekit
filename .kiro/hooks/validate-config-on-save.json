@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Validate dataset config on save",
+      "trigger": "PostFileSave",
+      "description": "Feedback only. After archive.config.json is saved, run npm run validate. The blocking check is tests-gate-on-stop.",
+      "matcher": "archive\\.config\\.json$",
+      "action": {
+        "type": "command",
+        "command": "npm run validate",
+        "timeout": 60
+      }
+    }
+  ]
+}

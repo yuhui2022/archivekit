@@ -1,0 +1,23 @@
+{
+  "id": "sample",
+  "title": "Sample archive",
+  "description": "A tiny fixture archive used by the build tests.",
+  "source": {
+    "csv": "data.csv",
+    "originalFileName": "sample.csv",
+    "expectRows": 4,
+    "sha256": "61c57ce37aacb6f0a118316283eabfee619ef4d75a50baef8f8305a92066e2da",
+    "citation": "Source: test fixture."
+  },
+  "ui": { "searchPlaceholder": "Search the sample", "pageSize": 50 },
+  "defaultSort": null,
+  "columns": [
+    { "header": "标题", "key": "title", "label": "Title", "type": "text", "search": true, "filter": null, "sort": true, "role": "title", "lang": "zh-Hant" },
+    { "header": "city", "key": "city", "label": "City", "type": "category", "search": true, "filter": "facet", "sort": true, "role": "subtitle" },
+    { "header": "year", "key": "year", "label": "Year", "type": "number", "search": false, "filter": "range", "sort": true, "role": "subtitle" },
+    { "header": "note", "key": "note", "label": "Note", "type": "text", "search": true, "filter": null, "sort": false, "role": "detail-only" }
+  ],
+  "qualityNotes": [
+    { "about": "year", "text": "One year is not listed." }
+  ]
+}

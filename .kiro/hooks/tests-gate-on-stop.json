@@ -2,12 +2,12 @@
   "version": "v1",
   "hooks": [
     {
-      "name": "Run unit and rules tests before the agent stops",
+      "name": "Run tests, config validation and language check before the agent stops",
       "trigger": "Stop",
-      "description": "When the agent ends its turn, run npm test. A failing test exits 1, which keeps the agent working with the failure output as the reason.",
+      "description": "When the agent ends its turn, run node shared/build/gate.mjs. The wrapper runs npm test, then npm run validate, then npm run lint:lang, with no shell-specific syntax. It stops at the first failing step, names it, writes all output to stderr and exits 1, which keeps the agent working with that output as the reason.",
       "action": {
         "type": "command",
-        "command": "npm test 1>&2",
+        "command": "node shared/build/gate.mjs",
         "timeout": 120
       }
     }

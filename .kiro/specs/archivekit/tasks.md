@@ -88,53 +88,104 @@ Rules for every task:
 
 ## Phase 1: Build pipeline and first deploy (target: 3 Dec 00:00)
 
-- [ ] 1.1 CSV reader and independent test reader
+- [x] 1.1 CSV reader and independent test reader
   - `shared/build/csv.mjs`: wrap `csv-parse/sync` with `bom: true, trim: false, cast: false, relax_column_count: false, skip_empty_lines: true`. Return headers and rows as strings. This is the only file that imports `csv-parse`.
   - `shared/test/helpers/rfc4180.mjs`: a separate 30-line reader used by tests only.
   - Tests (`csv.test.mjs`): BOM, CRLF, LF, quoted comma, doubled quote, embedded newline (bare LF stays LF, CRLF stays CRLF inside a cell, in a CRLF file), leading zeros, Chinese, empty cells, ragged row fails. Both readers agree on every fixture and on both real CSVs.
   - _Requirements: 2.1, 2.2, 14.1_
 
-- [ ] 1.2 Config validator
+- [x] 1.2 Config validator
   - `shared/build/config.mjs` per design section 4, returning every problem with its JSON path.
   - Document the fields in `shared/schema/archive.config.schema.json`.
   - Tests (`config.test.mjs`): a valid config passes, and one invalid fixture per rule fails with the expected path (missing header, duplicate key, no or two `title` columns, `facet` on a number, `range` on a text, bad `defaultSort`, `id` not equal to folder name, bad `pageSize`, unknown field).
   - _Requirements: 1.1 to 1.6, 14.1_
 
-- [ ] 1.3 Build report
+- [x] 1.3 Build report
   - `shared/build/report.mjs`: rows, SHA-256, per-column missing, distinct and longest value (length, row, title of that row), exact duplicates with row numbers, empty-title rows, `expectAscii` counts, warnings.
   - Tests (`report.test.mjs`) on small fixtures, then a check on both real CSVs against the numbers in requirements 1.2.
+  - Built behaviour where the spec was silent (owner-approved): "missing" means a cell exactly equal to `'`, so a space counts as a value. `distinct` counts non-empty values only. `maxLength.length` counts characters (code points), not UTF-16 units, and the first row wins a tie. A column with no values gets `maxLength: { length: 0, row: null, title: null }`. The report covers only configured columns; CSV headers the config does not mention appear in `warnings`.
   - _Requirements: 2.3, 2.4, 2.9, 11.5, 12.8_
 
-- [ ] 1.4 Emit and CLI
+- [x] 1.4 Emit and CLI
   - `shared/build/emit.mjs` and `cli.mjs`: `validate`, `build --app <id>|--all --out dist`. Write `data/records.json`, `data/meta.json`, the original CSV, the HTML shell with escaped title and description, `assets/` (runtime files copied unchanged), `.nojekyll`, and the root `index.html`.
   - Fail on: row-count mismatch, SHA-256 mismatch, bad number cell, missing header (with messages from the design).
   - Deterministic output: no timestamps, fixed key order, LF, no BOM in JSON.
   - Tests (`emit.test.mjs`): build twice and compare hashes; a failing fixture per failure mode; `dist/…/<id>.csv` is byte-identical to the source.
   - Add `serve.mjs` (`--base /archivekit`).
+  - Built behaviour where the spec was silent (pending owner approval):
+    - Error wording: `source.expectRows is N but data.csv has M data rows`; `source.sha256 mismatch: the config declares X but data.csv has Y`; `columns[i] "key" (type "number"): row R has "V", which is not a number (...)`. All problems are reported in one pass; number-cell lists are capped at 10 per column.
+    - Shell placeholders are `{{title}}`, `{{description}}` and `{{themeLink}}`, replaced in one pass. Task 2.6 must put them in `shared/runtime/index.html`.
+    - With neither `--app` nor `--all`, every app is used. `--root <dir>` is an extra option for tests. Exit codes: 0 success, 1 build failure, 2 bad usage. Nothing is written unless every selected app passes.
+    - App folders without `archive.config.json` are skipped with a `note:` on stderr, and a missing root `index.html` is a warning. Both exist only until tasks 3.2, 4.2 and 1.8; they should become failures once both apps have configs. A missing `shared/runtime/index.html` is an error when an app is built.
+    - Only `<out>/apps/<id>/` is removed before it is rewritten. `--app` must match the app-id pattern.
+    - `meta.json` holds the validated config in fixed key order with no defaults added, so the runtime applies `pageSize` 50 and `lang` `en` itself. `records.json` is compact, `meta.json` is indented by 2 spaces, both end with `\n`.
+    - The shell template is normalised to LF. Assets and the landing page are byte copies. Dot files and `Thumbs.db` are skipped. `theme.css` is copied into `assets/` and linked.
+    - `serve.mjs` also takes `--dir` and `--port`, binds to 127.0.0.1, redirects folders to a trailing slash and refuses path traversal. Tests ran on Node 24, not 22.
+  - Order of use (owner-approved): run `npm run build` first, then `npm run serve`. `serve` reads `dist/`, which only `build` creates, and prints "Run npm run build first." when it is missing. Document this order in the README (5.6) and `docs/make-your-own.md` (5.1).
   - _Requirements: 1.1, 2.5 to 2.8, 8.1, 8.7_
 
-- [ ] 1.5 Language lint and the two hooks that use it
+- [x] 1.5 Language lint and the two hooks that use it
   - `shared/build/lint-lang.mjs` per design section 9. Test with one passing and one failing fixture.
-  - Create hooks `validate-config-on-save` (`PostFileSave`, runs `npm run validate`) and `lint-language-on-save` (`PostFileSave`, runs `npm run lint:lang`) with the Kiro hook tool. These give feedback only (design 10.3). Extend the `tests-gate-on-stop` command to `npm test && npm run validate && npm run lint:lang`, which is the part that blocks.
+  - Create hooks `validate-config-on-save` (`PostFileSave`, runs `npm run validate`) and `lint-language-on-save` (`PostFileSave`, runs `npm run lint:lang`) with the Kiro hook tool. These give feedback only (design 10.3). Extend `tests-gate-on-stop` so it runs `npm test`, then `npm run validate`, then `npm run lint:lang`, and blocks on any failure. The command is the Node wrapper `node shared/build/gate.mjs` (owner decision: no `&&`, because the hook runner's shell is unknown and Windows PowerShell 5.1 rejects it).
   - Done when: `tests-gate-on-stop` fails on a deliberately broken temporary config, and the hook files exist. Whether the save hooks fire is recorded as observed, not assumed.
+  - Built behaviour where the spec was silent (pending owner approval):
+    - Fenced code blocks count as backtick spans, so the Ming citation in `citations.md` passes. An unclosed fence or span is not masked, and spans do not cross a blank line.
+    - The citation exemption comes from each `apps/*/archive.config.json` `source.citation`, so no Ming string is hard-coded in `shared/`.
+    - Config fields scanned: `title`, `description`, every string under `ui`, `columns[].label` and `columns[].glosses` values. A config that is not valid JSON is a failure.
+    - Scan scope: every file in `shared/` except `shared/test/`, `README.md` and `.kiro/steering/*.md`. Binary files, `node_modules`, `.git` and `dist` are skipped. No CSV is opened.
+    - Ranges are the four in design section 9, BMP only, so ideographs from U+20000 up are not caught.
+    - Output is `file:line:col U+XXXX "char" (rule)`, at most 10 per file. Exit codes: 0 clean, 1 violations, 2 bad usage. `--root <dir>` exists for tests.
+    - A unit test runs the lint on the real repository, so `npm test` fails if CJK appears outside the allowed places.
+    - Hooks: `validate-config-on-save` matches `archive\.config\.json$`; `lint-language-on-save` matches `\.(mjs|css|html|md|json)$`. The gate command is `node shared/build/gate.mjs` (npm script `gate`). The wrapper runs `npm test`, `npm run validate` and `npm run lint:lang` in order through the platform shell, stops at the first failure, names it, writes all output to stderr, and exits 0 or 1 (2 for a bad option). It has no `&&` or `1>&2`, so it does not depend on the shell that starts it. `--root <dir>` exists for tests. `shared/test/gate.test.mjs` uses fake steps and a fake npm project, so it never starts the real suite.
+  - Observed, not assumed: the "done when" check ran `node shared/build/gate.mjs` four times with the working directory `d:\KIRO_WORK\ArchiveKit`: from `cmd /c "node shared/build/gate.mjs"` and from `powershell.exe -NoProfile -Command "node shared/build/gate.mjs"` (Windows PowerShell 5.1), each on the clean repository and on a temporary app `apps/zz-temp-broken/` whose only column header is not in its CSV. Clean: exit 0 in both shells, stdout empty, last stderr line `gate: all steps passed`. Broken: exit 1 in both shells, stdout empty, stderr names the step (`gate: FAILED at npm run validate (exit code 1). Later steps were not run.`) and carries the validate message (`columns[0].header "missing_header" not found in data.csv`). The temporary folder was removed in a `finally` block and `Test-Path apps/zz-temp-broken` was False. A clean run takes about 3 seconds, inside the 120 s hook timeout. The real `Stop` hook was not triggered. The save hooks were not observed firing (the tool said they are active from the next session). Open risk: which shell the hook runner uses is still unknown, but the command is now `node shared/build/gate.mjs` with no shell syntax, so it should not matter. Check this when the hooks are first observed.
   - _Requirements: 15.5, 16.3_
 
-- [ ] 1.6 Repository rules test, first version
+- [x] 1.6 Repository rules test, first version
   - `tests/repo-rules.test.mjs`: layout from 15.4, MIT text in `LICENSE`, `.kiro` exists and is not ignored, `.gitattributes` has `*.csv -text`, git blob hashes of both CSVs equal the pinned values, app folders hold only allowed files, no app-specific strings in `shared/runtime` and `shared/build`, no package or `node:` import in `shared/runtime`, no analytics strings.
   - Later tasks extend it (README rules in 5.6).
+  - Built behaviour where the spec was silent (pending owner approval):
+    - `index.html` and `README.md` are listed in `PENDING_ROOT_FILES`. While one is missing, its layout test is reported as a TODO (visible, not a failure). If it exists, it is checked like any other file. Task 1.7 removes `index.html` from the list and task 5.6 removes `README.md`; after that a missing file fails. `LICENSE`, `shared/` and both app folders are required now.
+    - `.gitignore` check: comment lines do not count as mentions, because `.gitignore` itself carries the comment "NOTE: .kiro/ must never be listed here". Only rule lines are checked. `git check-ignore` runs with `--no-index`, so it tests the patterns even for tracked paths (plain `git check-ignore` skips tracked files). It checks `.kiro` and three paths inside it. A self-check builds a temporary repository whose `.gitignore` lists `.kiro/` and confirms the helper reports it as ignored.
+    - CSV checks per app: `git check-attr text` says `unset`; `git hash-object --no-filters` equals `git hash-object` equals the pinned blob; the blob in the git index also equals the pinned value. The test also checks that git's top-level folder is this folder.
+    - App folders: only `data.csv`, `archive.config.json` and `theme.css`, no sub-folders, `data.csv` present. `archive.config.json` is not required yet (tasks 3.2 and 4.2). No `.js`, `.mjs` or `.cjs` anywhere under `apps/`. `.DS_Store` and `Thumbs.db` are ignored, as in the build.
+    - App-specific strings (`shared/build`, `shared/runtime`): case-insensitive with word boundaries for `broadcast`, `ming`, `FBIS`, plus the row 1872 title (written with `\u` escapes; the test confirms it appears in the Ming CSV). "naming", "warning", "mingw" and "BroadcastChannel" do not match. The current `shared/build` has no hit, so no shared file was changed.
+    - Imports in `shared/runtime`: only `./` and `../` specifiers are allowed. Package, `node:`, URL, absolute-path and non-literal dynamic specifiers fail, for `import ... from`, `export ... from`, `import 'x'`, `import('x')` and `require('x')`. The scan is textual and does not strip comments, so a comment that spells out an import statement is reported.
+    - External URLs in `shared/runtime`: any `http(s)://` URL, and `//host` in `src`, `href` or `url()`, fails unless it starts with an entry in `ALLOWED_EXTERNAL_URLS`. That list holds only the three W3C namespace identifiers (`http://www.w3.org/2000/svg`, `/1999/xhtml`, `/1999/xlink`). A footer link to the repository would need a new entry with a reason.
+    - Analytics list (case-insensitive): `google-analytics`, `googletagmanager`, `gtag`, `plausible.io`/`.js`, `matomo`, `piwik`, `_paq`, `cdn.segment.`, `segment.com`/`.io`, `analytics.js`, `hotjar`, `mixpanel`, `doubleclick`, `googlesyndication`, `fullstory`, `posthog`, `clarity.ms`, `umami`, `dataLayer`. Bare "segment", "plausible" and "analytics" are not matched because they are ordinary English words. Scope: `shared/runtime`, root `index.html` if present, and every non-CSV file under `apps/`. CSV files are never opened by a scan.
+    - `shared/runtime` does not exist until Phase 2, so the runtime scans cover zero files today. The `shared/build` scan asserts it found files, so it cannot pass vacuously. A live check with a temporary `shared/runtime/` file (node: import, CDN URL, `gtag`, `broadcast`) and a temporary `apps/ming-print-index/app.mjs` made six tests fail. Both were removed afterwards.
+    - The `npm test` glob `tests/**/*.test.mjs` already picks the file up; `package.json` is unchanged. `npm test` after this task: 201 tests, 199 pass, 0 fail, 2 TODO (the two pending root files).
   - _Requirements: 13.1, 14.4, 14.5, 15.2 to 15.4, 8.6, 8.7_
 
-- [ ] 1.7 Landing page
+- [x] 1.7 Landing page
   - Hand-written root `index.html`: English text, relative links to both apps, no external resources, no inline script or style, a short line per app and a link to the repository.
   - Test: both link targets exist in `apps/` (part of `repo-rules.test.mjs`).
+  - Built behaviour where the spec was silent (pending owner approval):
+    - Links are `apps/broadcast-1965/` and `apps/ming-print-index/`, no leading slash. They match the dist layout `dist/apps/<id>/` (design 5.1), and the landing page is copied to the dist root, so the same relative path works in the source tree and under `/archivekit/`. The test checks each link equals `apps/<id>/` exactly once, and that `apps/<id>/` and its `data.csv` exist.
+    - No Content-Security-Policy meta tag: the design puts it in the app shell only (6.x), not the landing page. No stylesheet: the design names none, and the build copies only `index.html` to the root, so the page is unstyled. A style would need a build change.
+    - The page has no `<script>` element at all, not only no inline one. The test rejects script and style elements, `style` and `on*` attributes, `<base>`, absolute paths and any external reference.
+    - The repository URL is allowed by a separate list, `LANDING_PAGE_ALLOWED_LINKS`, valid only for `<a href>` on the landing page. `ALLOWED_EXTERNAL_URLS` (runtime files) is unchanged. The repository link is the only external link.
+    - `index.html` is removed from `PENDING_ROOT_FILES`, so a missing landing page now fails. `README.md` stays pending (5.6).
+    - Extra checks: `lang="en"`, `charset`, viewport, a non-empty title, one `<main>`, one `<h1>`, no CJK characters. The root `index.html` is outside the `lint:lang` scan, so this check lives in the test.
+    - The page carries no citation or licence text. The app pages and the README carry those.
+    - No build change was needed: `emitRoot` (task 1.4) already copies `index.html` to `dist/`. A build run into a temporary folder produced a byte-identical copy and `.nojekyll`. `npm test`: 208 tests, 207 pass, 0 fail, 1 TODO (`README.md`).
   - _Requirements: 8.4, 8.6_
 
-- [ ] 1.8 CI workflow and first deploy of the landing page
+- [-] 1.8 CI workflow and first deploy of the landing page
   - `.github/workflows/pages.yml` per design section 7: `test` job (`npm ci`, `npm test`, `npm run build`), `deploy` job with `actions/upload-pages-artifact` and `actions/deploy-pages`, permissions `pages: write`, `id-token: write`. At this stage `build` outputs the landing page, and apps are added as their configs land. The e2e step is added in 5.3.
   - Commit and `git push origin main`. Confirm that the commit containing `pages.yml` is on `main`.
   - **[OWNER] Do this right after I tell you the push is done:** on GitHub open `yuhui2022/archivekit` → Settings → Pages → Build and deployment → Source → choose **GitHub Actions**. Do not do it earlier, because the setting has no workflow to run before `pages.yml` is on `main`. I then ask you to re-run the workflow (Actions tab → latest run → Re-run all jobs), or I push an empty commit.
   - Pages is already enabled for the prototype, so the prototype site may be unavailable or stale until the first deploy succeeds.
+  - Node version: the development machine runs Node 24.15, and the tests so far have run only on Node 24. Pin `actions/setup-node` in both jobs to the same major version (24), so CI tests what was developed. Record the pinned version in the README. The stated minimum for template users stays Node 22+ (tech rule) until a run on Node 22 is observed.
   - Done when: `https://yuhui2022.github.io/archivekit/` shows the new landing page.
+  - Built behaviour where the spec was silent (pending owner approval):
+    - Workflow `.github/workflows/pages.yml`, name `Pages`. Triggers: push to `main` and `workflow_dispatch`. Top-level `permissions: contents: read`. Node 24 in both jobs (this task's own rule, not the design's "Node 22"; the design text should be aligned).
+    - `test` job: `actions/checkout`, `actions/setup-node` (`node-version: 24`), `npm ci`, `npm test`, `npm run build`. A comment marks where the e2e step goes in 5.3. No cache step.
+    - `deploy` job (`needs: test`): job-level permissions `contents: read`, `pages: write`, `id-token: write`; environment `github-pages` with the page URL. It checks out, runs `npm ci` and `npm run build` again, then `actions/upload-pages-artifact` with `path: dist` and `actions/deploy-pages`. It rebuilds because jobs run on separate machines and `dist/` is not shared. The build is deterministic, so the files are the same ones the test job built. 5.3 may move the upload into the test job so the tested files are the deployed files.
+    - Concurrency: group `pages`, `cancel-in-progress: false` (the standard Pages setting; the design is silent).
+    - Action versions, current majors checked on the GitHub releases pages on 2 Dec 2026: `actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`. Majors, not commit SHAs. One third-party report (an Azure repository, May 2026) says it rolled the two Pages actions from v5 back to v4 after a green run served the wrong content. If the first deploy serves wrong content, try `@v4` for both together.
+    - Test added to `tests/repo-rules.test.mjs` (requirement 14.3, "block deployment when any test fails"): `deploy` has `needs: test`, the permissions are `pages: write` and `id-token: write` on `deploy` only, the `test` job has the three run steps, every `uses:` is an `actions/*` action with a version, and no `secrets.` reference. The check is textual (no YAML parser, no new dependency) and has a self-check test.
+    - Check at this stage: `npm run build` exits 0 and writes `dist/index.html` and `dist/.nojekyll`; the two apps are skipped with a `note:` because their configs do not exist yet. `dist/` is ignored by git (`.gitignore` line 3).
+    - Owner step still open: Settings → Pages → Source → GitHub Actions, after the push. The first run may fail at the deploy step before that setting is changed.
   - _Requirements: 8.3, 14.3_
 
 **Checkpoint 1:** `npm test` passes, CI is green, the landing page is live at the lowercase URL.
@@ -147,7 +198,8 @@ All runtime files are plain browser ES modules. They import no package and no `n
 
 - [ ] 2.1 `store.mjs`
   - Fetch `records.json` and `meta.json`. Build the haystack (lowercase, `\u0001` between cells), per-facet value IDs and dictionaries, number arrays with `NaN` for missing.
-  - Tests: index sizes, missing handling, values untouched.
+  - Defaults: `meta.json` carries the validated config with no defaults added (task 1.4), so the runtime applies them. When absent, `ui.pageSize` is 50 and `lang` is `en`. Put this in one function in `store.mjs`, used by the list view (page size) and the record and data views (language).
+  - Tests: index sizes, missing handling, values untouched, and the defaults: a meta without `pageSize` gives 50, a meta without `lang` gives `en`, and explicit values are kept.
   - _Requirements: 2.2, 3.2_
 
 - [ ] 2.2 `query.mjs`: search, filters, facet counts
@@ -172,8 +224,9 @@ All runtime files are plain browser ES modules. They import no package and no `n
   - _Requirements: 6.1 to 6.3, 5.5_
 
 - [ ] 2.6 `dom.mjs`, shell and router (`app.mjs`)
+  - `shared/runtime/index.html` is the shell template that `emit.mjs` fills in (task 1.4). It must contain all three placeholders: `{{title}}`, `{{description}}` and `{{themeLink}}`. The build replaces them in one pass, so no `{{` may remain in a built page.
   - `h()` helper with text nodes only. Router for list, record, data. Load and error states (fetch failure names the file), `<noscript>`, focus handling, strict CSP meta tag, all asset URLs relative.
-  - Test (`dom.test.mjs` with a minimal DOM stub, or in e2e): text with `<script>` and `&` is shown as text.
+  - Test (`dom.test.mjs` with a minimal DOM stub, or in e2e): text with `<script>` and `&` is shown as text. Also test that a build of the fixture archive contains all three placeholders in the template and leaves none in the built `index.html`.
   - _Requirements: 8.2, 8.6, 9.1_
 
 - [ ] 2.7 `views/list.mjs`: search, filters, results, pager
@@ -271,6 +324,16 @@ All runtime files are plain browser ES modules. They import no package and no `n
   - Run it after every `shared/` change made in Phase 4, and once more at the end of the phase. A task that changes `shared/` is not ticked until it passes.
   - Done when: it passes, and `git diff` shows no change under `apps/broadcast-1965/` caused by the Ming work (the Broadcast folder is untouched by Phase 4).
   - _Requirements: 13.1, 13.2_
+
+- [ ] 4.7 Make a missing config and a missing landing page into failures
+  - Context: task 1.4 skips an app folder that has no `archive.config.json` (with a `note:` on stderr) and treats a missing root `index.html` as a warning. That was only so the build could run before the apps had configs. It must not stay.
+  - Do this only after tasks 3.2, 4.2 and 1.8 have landed, so both apps have configs and the landing page is deployed. In `emit.mjs` and `cli.mjs`:
+    - an app folder without `archive.config.json` fails the build and `validate`, with a message naming the folder;
+    - a missing root `index.html` fails `build`, with a message naming the file.
+  - Tests (`emit.test.mjs`): update the existing skip and warning tests to expect failure (exit 1, nothing written). Add a test that `npm run build` and `npm run validate` on the real repository exit 0 with both apps built.
+  - Run `npm run verify:apps`. Update the README and `docs/make-your-own.md` if they mention the skip.
+  - Done when: an app folder without a config makes `npm run build` fail, and the real build still passes.
+  - _Requirements: 1.1, 2.5 to 2.8, 8.4_
 
 **Checkpoint 4:** both apps live. You review both. Start the video script.
 

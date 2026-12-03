@@ -13,13 +13,14 @@
     "node": ">=22"
   },
   "scripts": {
-    "validate": "node -e \"console.error('not implemented yet: validate (task 1.4)');process.exit(1)\"",
-    "build": "node -e \"console.error('not implemented yet: build (task 1.4)');process.exit(1)\"",
-    "serve": "node -e \"console.error('not implemented yet: serve (task 1.4)');process.exit(1)\"",
-    "test": "node --test",
+    "validate": "node shared/build/cli.mjs validate",
+    "build": "node shared/build/cli.mjs build --all --out dist",
+    "serve": "node shared/build/serve.mjs --base /archivekit",
+    "test": "node --test \"shared/**/*.test.mjs\" \"tests/**/*.test.mjs\"",
     "test:integrity": "node -e \"console.error('not implemented yet: test:integrity (task 3.3)');process.exit(1)\"",
     "test:e2e": "node -e \"console.error('not implemented yet: test:e2e (task 2.12)');process.exit(1)\"",
-    "lint:lang": "node -e \"console.error('not implemented yet: lint:lang (task 1.5)');process.exit(1)\"",
+    "lint:lang": "node shared/build/lint-lang.mjs",
+    "gate": "node shared/build/gate.mjs",
     "verify:apps": "node -e \"console.error('not implemented yet: verify:apps (task 4.6)');process.exit(1)\"",
     "loc": "node -e \"console.error('not implemented yet: loc (task 5.5)');process.exit(1)\""
   },

@@ -1,0 +1,6 @@
+﻿标题,city,year,note
+山海經,"Bei, Jing",1500,plain
+西遊記,Nanjing,,"line one
+line two"
+Item <b>bold</b> & more,Nanjing,1600.5,
+0042,"Say ""hi""",-3,leading zero kept
