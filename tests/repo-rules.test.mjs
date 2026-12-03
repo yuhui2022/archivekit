@@ -193,12 +193,18 @@ function gitattributesHasCsvNoText(text) {
   });
 }
 
-/** Non-comment, non-blank `.gitignore` lines that mention `.kiro` (any case). */
+/**
+ * The one `.gitignore` rule that may mention `.kiro`: Kiro's local task-run log. The owner
+ * decided it is never committed. Any other rule that mentions `.kiro` is still an error.
+ */
+const ALLOWED_KIRO_IGNORE = '.kiro/specs/*/tasks.meta.json';
+
+/** Non-comment, non-blank `.gitignore` lines that mention `.kiro` (any case), except the allowed one. */
 function gitignoreKiroLines(text) {
   return text
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => line !== '' && !line.startsWith('#') && /\.kiro/i.test(line));
+    .filter((line) => line !== '' && !line.startsWith('#') && /\.kiro/i.test(line) && line !== ALLOWED_KIRO_IGNORE);
 }
 
 /**
@@ -367,9 +373,13 @@ test('.kiro: the folder exists at the root and holds the three spec files', () =
 });
 
 test('.kiro: git check-ignore finds nothing for .kiro or the files in it', () => {
-  for (const target of ['.kiro', '.kiro/specs/archivekit/design.md', '.kiro/steering/tech.md', '.kiro/hooks/example.json']) {
+  for (const target of ['.kiro', '.kiro/specs/archivekit/design.md', '.kiro/specs/archivekit/tasks.md', '.kiro/steering/tech.md', '.kiro/hooks/example.json']) {
     assert.equal(isIgnoredByGit(target), false, `${target} is ignored by git`);
   }
+});
+
+test('.kiro: only the task-run log tasks.meta.json is ignored', () => {
+  assert.equal(isIgnoredByGit('.kiro/specs/archivekit/tasks.meta.json'), true);
 });
 
 test('.kiro: spec files are tracked by git', () => {
@@ -511,6 +521,8 @@ test('self-check: gitattributesHasCsvNoText and gitignoreKiroLines', () => {
   assert.deepEqual(gitignoreKiroLines('node_modules/\n# NOTE: .kiro/ must never be listed here.\n'), []);
   assert.deepEqual(gitignoreKiroLines('dist/\n.kiro/\n'), ['.kiro/']);
   assert.deepEqual(gitignoreKiroLines('  .KIRO/specs\n'), ['.KIRO/specs']);
+  assert.deepEqual(gitignoreKiroLines('.kiro/specs/*/tasks.meta.json\n'), []);
+  assert.deepEqual(gitignoreKiroLines('.kiro/specs/*\n'), ['.kiro/specs/*']);
 });
 
 test('self-check: isIgnoredByGit detects an ignored .kiro in a temporary repository', (t) => {

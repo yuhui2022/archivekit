@@ -268,7 +268,7 @@ Values are ordered by global frequency, computed once at load, so the list does 
 
 `.github/workflows/pages.yml`, triggered on push to `main` and manual dispatch:
 
-1. `test` job: checkout, Node 22, `npm ci`, `npm test`, `npm run build`, install Chromium, `npm run test:e2e`.
+1. `test` job: checkout, Node 24, `npm ci`, `npm test`, `npm run build`, install Chromium, `npm run test:e2e`.
 2. `deploy` job (needs `test`): upload `dist/` with `actions/upload-pages-artifact`, deploy with `actions/deploy-pages`. Permissions: `pages: write`, `id-token: write`.
 
 A failing test therefore blocks deployment (14.3). One manual step for the owner: Settings → Pages → Source: GitHub Actions.

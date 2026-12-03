@@ -11,4 +11,6 @@ playwright-report/
 .DS_Store
 Thumbs.db
 
+# Kiro's local task-run log. Only this one file; the rest of .kiro/ stays tracked.
+.kiro/specs/*/tasks.meta.json
 # NOTE: .kiro/ must never be listed here (competition rule, requirement 15.3).
