@@ -1,0 +1,24 @@
+{
+  "id": "third-archive",
+  "title": "Third archive",
+  "description": "A small fixture archive that proves the template works for a dataset it was not written for.",
+  "source": {
+    "csv": "data.csv",
+    "originalFileName": "third-archive.csv",
+    "expectRows": 30,
+    "sha256": "6bc9107ce129b90f43dd7c97fe9266501cead67fa8664711f2d9b6b4a92f6d97",
+    "citation": "Source: ArchiveKit test fixture. Not real data."
+  },
+  "ui": { "searchPlaceholder": "Search title, city or note" },
+  "defaultSort": null,
+  "columns": [
+    { "header": "標題", "key": "title", "label": "Title", "type": "text", "search": true, "filter": null, "sort": true, "role": "title", "lang": "zh-Hant" },
+    { "header": "city", "key": "city", "label": "City", "type": "category", "search": true, "filter": "facet", "sort": true, "role": "subtitle", "glosses": { "Suzhou": "Jiangsu province" } },
+    { "header": "year", "key": "year", "label": "Year", "type": "number", "search": false, "filter": "range", "sort": true, "role": "subtitle" },
+    { "header": "note", "key": "note", "label": "Note", "type": "text", "search": true, "filter": null, "sort": false, "role": "detail-only" },
+    { "header": "code", "key": "code", "label": "Code", "type": "text", "search": false, "filter": null, "sort": false, "role": "detail-only" }
+  ],
+  "qualityNotes": [
+    { "about": "year", "text": "Some years are not listed." }
+  ]
+}

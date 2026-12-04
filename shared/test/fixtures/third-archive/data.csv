@@ -1,0 +1,33 @@
+標題,city,year,note,code
+山海經,"Bei, Jing",1500,plain,0001
+西遊記,Nanjing,,"line one
+line two",0002
+Item <b>bold</b> & more,Nanjing,1600.5,,0003
+紅樓夢,Suzhou,1750,ALPHA Beta gamma,0004
+水滸傳,"Say ""hi""",1589,alpha beta,0005
+三國演義,Hangzhou,1522,"Say ""hi"" to the reader",0006
+金瓶梅,Nanjing,1617,,0007
+封神演義,Hangzhou,-3,negative year kept as typed,0008
+牡丹亭,Suzhou,1598,ALPHA,0009
+桃花扇,Nanjing,0042,leading zero in a number column,0010
+桃花扇,Nanjing,0042,leading zero in a number column,0010
+長生殿,"Bei, Jing",1688,comma in the city,0011
+儒林外史,,1750,city not listed,0012
+老殘遊記,,,city and year not listed,0013
+Long note row,Hangzhou,1800,abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij,0014
+聊齋誌異,Suzhou,1766,a b c,0015
+鏡花緣,Nanjing,1828,abc,0016
+東周列國志,"Bei, Jing",1700,abcd,0017
+Ming Almanac,"Say ""hi""",1620,MING almanac,0018
+,Nanjing,1625,title not listed,0019
+詩經,Suzhou,,year not listed,0020
+楚辭,Hangzhou,1550,chu ci,0021
+史記,"Bei, Jing",1400,Shi Ji,0022
+漢書,Nanjing,1420,Han Shu,0023
+后漢書,Nanjing,1430,Hou Han Shu,0024
+后汉书,Suzhou,1431,simplified form kept apart,0025
+文選,Hangzhou,1500.25,wen xuan,0026
+唐詩三百首,,1763,tang shi,0027
+宋詞選,Suzhou,1600,"song ci
+with CRLF",0028
+急就章,Hangzhou,,,0030

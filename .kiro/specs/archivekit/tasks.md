@@ -197,10 +197,18 @@ Rules for every task:
 
 All runtime files are plain browser ES modules. They import no package and no `node:` module. A small fixture archive (`shared/test/fixtures/third-archive/`, 30 rows with Chinese, quoted commas, missing values, a 600-character value and a number column) is the test subject in this phase, so the runtime is verified before any real app exists.
 
-- [ ] 2.1 `store.mjs`
+- [x] 2.1 `store.mjs`
   - Fetch `records.json` and `meta.json`. Build the haystack (lowercase, `\u0001` between cells), per-facet value IDs and dictionaries, number arrays with `NaN` for missing.
   - Defaults: `meta.json` carries the validated config with no defaults added (task 1.4), so the runtime applies them. When absent, `ui.pageSize` is 50 and `lang` is `en`. Put this in one function in `store.mjs`, used by the list view (page size) and the record and data views (language).
   - Tests: index sizes, missing handling, values untouched, and the defaults: a meta without `pageSize` gives 50, a meta without `lang` gives `en`, and explicit values are kept.
+  - Built behaviour where the spec was silent (pending owner approval):
+    - Files: `shared/runtime/store.mjs` (no imports), `shared/test/store.test.mjs` (32 tests), `shared/test/helpers/third-archive.mjs`, and the fixture `shared/test/fixtures/third-archive/` (`data.csv` with 30 rows, `archive.config.json`). No task created the fixture, so it was added here because 2.1 is the first task that needs it. It has Chinese titles and header, a quoted comma, a quoted quote, a bare LF and a CRLF inside cells, empty cells in `city`, `year` and `note`, one empty title, one exact duplicate pair (rows 10 and 11), a 600-character note, `0042` in the number column, a frequency tie between two cities, and the Traditional/Simplified pair 后漢書 and 后汉书 kept apart. It builds through the real `prepareApp` with the optional `sha256` set.
+    - API: `buildStore(records, meta)` is pure. `loadStore(base, fetchImpl)` fetches `records.json` and `meta.json` and calls it. `withDefaults(config)` is the one function for the defaults: `ui.pageSize` 50 and per-column `lang` `en`. The `lang` default is per column because that is where the config puts `lang`. It returns a new object and leaves the input alone.
+    - Store fields: `rows` is the same array as in `records.json`. `haystack` is one lowercase string per row, built from searchable columns in config order, each cell lowercased and joined with `\u0001`. `facets` is a `Map` keyed by column key, with `values` (ordered by frequency, then code unit), `counts`, `ids` (`Uint32Array`), `lookup` and `missingId` (the ID of the empty value, or -1). `numbers` is a `Map` of `Float64Array`, `NaN` for an empty cell. They are `Map`s so a column key such as `constructor` cannot hit `Object.prototype`.
+    - The empty string is an ordinary facet value in the dictionary and takes its place by frequency. The view shows it as "(not listed)".
+    - Row positions inside the store are 0-based. The visitor-facing row number is position + 1.
+    - Failures are `StoreError` with a `file` field and a message that starts with the file name: fetch failure with HTTP status, invalid JSON, wrong `v`, ragged row, non-string cell, a config header that is not in `records.json`.
+    - `npm test`: 243 tests, 242 pass, 0 fail, 1 todo (`README.md`, task 5.6). `npm run lint:lang` and `npm run build` pass. Both `data.csv` git blob hashes still match the pinned values.
   - _Requirements: 2.2, 3.2_
 
 - [ ] 2.2 `query.mjs`: search, filters, facet counts
