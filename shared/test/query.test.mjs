@@ -47,6 +47,31 @@ test('parseTerms: a value that is not a string gives no terms', () => {
   assert.deepEqual(parseTerms(42), []);
 });
 
+test('parseTerms: a quoted phrase is one term, with its inner spaces and lowercased', () => {
+  assert.deepEqual(parseTerms('"pi tan"'), ['pi tan']);
+  assert.deepEqual(parseTerms('"PI Tan"'), ['pi tan']);
+  assert.deepEqual(parseTerms('a "b c" d'), ['a', 'b c', 'd']);
+  assert.deepEqual(parseTerms('"b c" "d e"'), ['b c', 'd e']);
+  assert.deepEqual(parseTerms('"pi  tan"'), ['pi  tan']); // inner spaces are kept as typed
+  assert.deepEqual(parseTerms('"山海 經"'), ['山海 經']);
+});
+
+test('parseTerms: a quote without a partner is an ordinary character', () => {
+  assert.deepEqual(parseTerms('"pi'), ['"pi']);
+  assert.deepEqual(parseTerms('pi"'), ['pi"']);
+  assert.deepEqual(parseTerms('"pi tan'), ['"pi', 'tan']);
+  assert.deepEqual(parseTerms('pi tan"'), ['pi', 'tan"']);
+  assert.deepEqual(parseTerms('"'), ['"']);
+  assert.deepEqual(parseTerms('""'), ['""']);
+  assert.deepEqual(parseTerms('"a" "b'), ['a', '"b']);
+});
+
+test('parseTerms: a phrase of only white space is dropped, and the separator never survives in a phrase', () => {
+  assert.deepEqual(parseTerms('" " a'), ['a']);
+  assert.deepEqual(parseTerms('"\u3000" a'), ['a']);
+  assert.deepEqual(parseTerms(`"a${CELL_SEPARATOR}b"`), ['a b']);
+});
+
 // ---- empty query ----
 
 test('run: an empty state returns every row in row order', () => {
@@ -112,6 +137,55 @@ test('run: a term never matches across two columns', () => {
   assert.deepEqual(ids(run(s, { q: 'jing, plain' })), []);
   // The separator in the query only splits it into two terms.
   assert.deepEqual(ids(run(s, { q: `經${CELL_SEPARATOR}bei` })), ids(run(s, { q: '經 bei' })));
+});
+
+test('run: a quoted phrase matches the exact text, and the same words unquoted match more', () => {
+  const s = fixtureStore();
+  // Row 3 note "ALPHA Beta gamma". Unquoted, the words may be in any order.
+  assert.deepEqual(ids(run(s, { q: 'gamma beta' })), [3]);
+  assert.deepEqual(ids(run(s, { q: '"gamma beta"' })), []);
+  assert.deepEqual(ids(run(s, { q: '"beta gamma"' })), [3]);
+  assert.deepEqual(ids(run(s, { q: '"BETA GAMMA"' })), [3]);
+  assert.deepEqual(ids(run(s, { q: '"alpha beta"' })), [3, 4]);
+  // Row 15 note "a b c". Unquoted, "a", "b" and "c" match many rows.
+  assert.deepEqual(ids(run(s, { q: '"a b c"' })), [15]);
+  assert.ok(run(s, { q: 'a b c' }).total > 1);
+});
+
+test('run: a phrase and a plain term must both match', () => {
+  const s = fixtureStore();
+  assert.deepEqual(ids(run(s, { q: '"alpha beta" gamma' })), [3]);
+  assert.deepEqual(ids(run(s, { q: '"alpha beta" plain' })), []);
+  assert.deepEqual(ids(run(s, { q: '"alpha beta" "beta gamma"' })), [3]);
+});
+
+test('run: a phrase can contain punctuation and Chinese', () => {
+  const s = fixtureStore();
+  assert.deepEqual(ids(run(s, { q: '"bei, jing"' })), [0, 11, 17, 22]);
+  assert.deepEqual(ids(run(s, { q: '"bei, jing" comma' })), [11]);
+  // A quote inside a phrase ends it. `"say "hi"` is the phrase `say ` and the word `hi"`.
+  assert.deepEqual(parseTerms('"say "hi"'), ['say ', 'hi"']);
+});
+
+test('run: a phrase never matches across two columns', () => {
+  const s = fixtureStore();
+  assert.deepEqual(ids(run(s, { q: '經 bei' })), [0]); // two terms, each in its own cell
+  assert.deepEqual(ids(run(s, { q: '"經 bei"' })), []); // the phrase would have to span title and city
+  assert.deepEqual(ids(run(s, { q: `"經${CELL_SEPARATOR}bei"` })), []);
+});
+
+test('run: a quote without a partner is searched as a character', () => {
+  const s = fixtureStore();
+  assert.deepEqual(ids(run(s, { q: '"alpha' })), []);
+  assert.deepEqual(ids(run(s, { q: 'alpha"' })), []);
+  // The term is `"hi`, quote included. Rows 4 and 18 have the city `Say "hi"` and row 5 has `"hi"` in its note.
+  assert.deepEqual(ids(run(s, { q: '"hi' })), [4, 5, 18]);
+});
+
+test('run: a phrase of only white space is no constraint', () => {
+  const s = fixtureStore();
+  assert.deepEqual(ids(run(s, { q: '" " alpha' })), [3, 4, 8]);
+  assert.equal(run(s, { q: '" "' }).total, 30);
 });
 
 test('run: a line break inside a cell is searchable as it is stored', () => {
@@ -436,7 +510,8 @@ function ming() {
 
 // The reference: plain loops over the raw rows, with no haystack, no masks and no IDs.
 function brute({ rows, columns }, state) {
-  const terms = (state.q ?? '').split(/\s+/).filter((t) => t !== '').map((t) => t.toLowerCase());
+  // `state.terms` hands the reference its terms directly, so phrase tests do not depend on parseTerms.
+  const terms = state.terms ?? (state.q ?? '').split(/\s+/).filter((t) => t !== '').map((t) => t.toLowerCase());
   const searchable = columns.filter((c) => c.search);
   const facetCols = columns.filter((c) => c.filter === 'facet');
   const rangeCols = columns.filter((c) => c.filter === 'range');
@@ -585,6 +660,61 @@ test('Ming data: Chinese and pinyin terms find rows, and a search can narrow to 
   assert.ok(pinyin.total > 0);
   assert.deepEqual([...pinyin.ids], brute(data, { q: 'PI TAN' }).ids);
   assert.equal(run(data.store, { q: 'zzzqx' }).total, 0);
+});
+
+test('Ming data: "pi tan" as a phrase finds fewer rows than pi and tan as two terms', () => {
+  const data = ming();
+  const phrase = run(data.store, { q: '"pi tan"' });
+  const two = run(data.store, { q: 'pi tan' });
+  assert.deepEqual([...phrase.ids], brute(data, { terms: ['pi tan'] }).ids);
+  assert.deepEqual([...two.ids], brute(data, { terms: ['pi', 'tan'] }).ids);
+  assert.ok(phrase.total > 0);
+  assert.ok(phrase.total < two.total, `phrase ${phrase.total}, two terms ${two.total}`);
+  // Every phrase hit is also a two-term hit.
+  const all = new Set(two.ids);
+  for (const id of phrase.ids) assert.ok(all.has(id));
+  // The first Ming row for 阿毗曇毗婆沙論 has "a pi tan pi po sha lun ba shi er juan" and must be found.
+  const row = data.rows.findIndex((cells) => cells[2].startsWith('a pi tan pi po sha lun'));
+  assert.ok(row >= 0 && phrase.ids.includes(row));
+  // The same two syllables in the other order are a different phrase.
+  assert.deepEqual([...run(data.store, { q: '"tan pi"' }).ids], brute(data, { terms: ['tan pi'] }).ids);
+});
+
+test('Ming data: 100 random phrase queries equal a brute-force version', () => {
+  const data = ming();
+  const rand = mulberry32(4120261);
+  const pinyinAt = data.columns.find((c) => c.key === 'pinyin').at;
+  const titleAt = data.columns.find((c) => c.key === 'title').at;
+  let tested = 0;
+  while (tested < 100) {
+    const r = Math.floor(rand() * data.rows.length);
+    const syllables = data.rows[r][pinyinAt].split(' ').filter((t) => t !== '');
+    if (syllables.length < 3) continue;
+    const length = 2 + Math.floor(rand() * Math.min(3, syllables.length - 1));
+    const start = Math.floor(rand() * (syllables.length - length + 1));
+    let words = syllables.slice(start, start + length);
+    const reversed = rand() < 0.15;
+    if (reversed) words = [...words].reverse();
+    const terms = [words.join(' ')];
+    const parts = [`"${terms[0]}"`];
+    if (rand() < 0.3) { // add a plain term from the title
+      const chars = [...data.rows[r][titleAt]];
+      const term = chars.slice(0, 1 + Math.floor(rand() * 2)).join('');
+      if (term !== '' && !/\s/.test(term)) { terms.push(term.toLowerCase()); parts.push(term); }
+    }
+    if (rand() < 0.25) { // add a second phrase from the same pinyin value
+      const two = syllables.slice(0, 2).join(' ');
+      terms.push(two);
+      parts.push(`"${two}"`);
+    }
+    const q = parts.join(' ');
+    const actual = run(data.store, { q });
+    const expected = brute(data, { terms }).ids;
+    assert.deepEqual([...actual.ids], expected, `query ${tested}: ${q}`);
+    // Unless the syllables were reversed, the row the phrase came from must be found.
+    if (!reversed) assert.ok(actual.ids.includes(r), `row ${r + 1} must match its own phrase: ${q}`);
+    tested++;
+  }
 });
 
 test('Ming data: the 665-character pinyin value in row 1872 is searchable', () => {

@@ -4,11 +4,11 @@
 // store.mjs built and a state object, and returns the matching rows and the
 // facet counts. It never changes the store or the state.
 //
-// Sorting and quoted phrases are separate tasks (2.4 and 2.3). Until they land,
-// the result is in row order and a term is a run of non-space characters.
+// Sorting is a separate task (2.4). Until it lands, the result is in row order.
 //
 // State fields read here (design 6.2). Missing fields mean "no constraint":
-//   q       string. Space-separated terms, all of which must match (requirement 3.5).
+//   q       string. Space-separated terms and "quoted phrases", all of which must
+//           match (requirements 3.5 and 3.9). See parseTerms.
 //   facets  { <column key>: Set<string> } or an array of strings per key.
 //           Values in one facet combine with OR. The empty string means "not listed".
 //   ranges  { <column key>: { min?, max?, missing? } }
@@ -29,7 +29,9 @@ import { CELL_SEPARATOR } from './store.mjs';
 // Bit 0 of the row mask is the text constraint. Bits 1 to 31 are filters.
 export const MAX_FILTERS = 31;
 const TEXT_BIT = 1;
-const TERM_BREAK = new RegExp(`[\\s${CELL_SEPARATOR}]+`, 'u');
+const SEPARATOR_ANYWHERE = new RegExp(CELL_SEPARATOR, 'gu');
+// A quoted phrase, or a run of non-space characters (design 6.3 step 1).
+const TERM_PATTERN = /"([^"]+)"|(\S+)/gu;
 
 /** Thrown for a query the engine will not run. The message is written for the visitor. */
 export class QueryError extends Error {
@@ -40,18 +42,29 @@ export class QueryError extends Error {
 }
 
 /**
- * Split a search string into lowercase terms.
- * Terms are separated by white space (including the ideographic space U+3000).
- * The cell separator is treated as white space too, so a term can never match
- * across two columns.
+ * Split a search string into lowercase terms (design 6.3, requirement 3.9).
+ *   - A run of non-space characters is a term. White space includes the
+ *     ideographic space U+3000.
+ *   - Text inside a pair of double quotes is one exact phrase. The phrase keeps
+ *     its inner spaces as typed, so "pi tan" matches `pi tan` and not `pi  tan`
+ *     or `tan pi`. A phrase of only white space is dropped.
+ *   - A quote with no partner is an ordinary character: `"pi` is the term `"pi`.
+ *   - The cell separator is treated as white space before anything else, so no
+ *     term or phrase can match across two columns.
+ * A phrase is a plain substring like any other term. It is not tied to word
+ * boundaries, so "pi tan" also matches inside `pi tang`.
  * @param {string} q
  * @returns {string[]}
  */
 export function parseTerms(q) {
   if (typeof q !== 'string') return [];
   const terms = [];
-  for (const piece of q.split(TERM_BREAK)) {
-    if (piece !== '') terms.push(piece.toLowerCase());
+  for (const [, phrase, word] of q.replace(SEPARATOR_ANYWHERE, ' ').matchAll(TERM_PATTERN)) {
+    if (phrase !== undefined) {
+      if (phrase.trim() !== '') terms.push(phrase.toLowerCase());
+    } else {
+      terms.push(word.toLowerCase());
+    }
   }
   return terms;
 }

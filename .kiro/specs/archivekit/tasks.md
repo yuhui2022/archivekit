@@ -228,10 +228,20 @@ All runtime files are plain browser ES modules. They import no package and no `n
     - `npm test`: 287 tests, 286 pass, 0 fail, 1 todo (`README.md`, task 5.6). `lint:lang` and `build` pass. Both `data.csv` git blob hashes still match the pinned values.
   - _Requirements: 3.1 to 3.5, 4.1 to 4.5, 14.1_
 
-- [ ] 2.3 **[CUT-2]** Quoted-phrase search
+- [x] 2.3 **[CUT-2]** Quoted-phrase search
   - Extend the term parser: `"pi tan"` is one phrase term. Unmatched quote is an ordinary character.
   - Tests: phrase vs two terms on the real Ming data.
   - If cut: remove 3.9 from the Ming help text and note it in the README.
+  - **Not cut.** Built in one attempt, as the owner's cut condition required (one attempt, skip on a failure or a second retry). Nothing to remove from the Ming help text or the README.
+  - Built behaviour where the spec was silent (pending owner approval):
+    - Change: `parseTerms` in `shared/runtime/query.mjs` now uses the design 6.3 pattern `/"([^"]+)"|(\S+)/gu`. `run` is unchanged: a phrase is a lowercase term like any other and is matched with `indexOf`.
+    - A phrase keeps its inner spaces as typed. `"pi tan"` matches `pi tan` and does not match `pi  tan` (two spaces) or `tan pi`. The phrase is a plain substring, not tied to word boundaries, so `"pi tan"` also matches inside `pi tang`. Both limits come from "exact phrase" in requirement 3.9.
+    - A phrase of only white space is dropped, so `" "` is no constraint. `""` has no text between the quotes, so it is read as the ordinary two-character term `""`.
+    - A quote inside a phrase ends it: `"say "hi"` is the phrase `say ` and the word `hi"`. This follows from the design pattern.
+    - The cell separator `\u0001` is replaced by a space before parsing, so a phrase can never span two columns. `"經 bei"` matches nothing where `經 bei` (two terms) matches row 1 of the fixture.
+    - Tests: 11 new tests in `shared/test/query.test.mjs` (now 55). They cover the parser (phrase, unmatched quotes, white space only, separator), fixture rows for phrase against the same words unquoted, a phrase plus a plain term, punctuation, and no cross-column match. On the real Ming data, `"pi tan"` finds fewer rows than `pi tan` as two terms, every phrase hit is also a two-term hit, and 100 seeded random phrase queries (with an optional plain title term and an optional second phrase) equal the plain-loop reference, which is given its terms directly so it does not use `parseTerms`. A mutation that made quotes ordinary characters failed 26 tests, then was reverted.
+    - `npm test`: 298 tests, 297 pass, 0 fail, 1 todo (`README.md`, task 5.6). `lint:lang` and `build` pass. Both `data.csv` git blob hashes still match the pinned values.
+    - Open for 2.7 and the Ming help text (4.x): the Data and help wording should say that a phrase is an exact substring, with inner spaces as typed.
   - _Requirements: 3.9_
 
 - [ ] 2.4 Sorting
