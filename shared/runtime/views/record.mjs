@@ -3,6 +3,7 @@
 export function mount({ h, route }) {
   const text = route.record === null ? 'Record not found.' : `Record ${route.record}. This view is not built yet.`;
   return {
+    title: route.record === null ? 'Record not found' : `Record ${route.record}`,
     node: h('section', h('h2', 'Record'), h('p', text), h('p', h('a', { href: '#/' }, 'Back to results'))),
   };
 }

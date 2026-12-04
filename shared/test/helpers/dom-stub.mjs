@@ -40,6 +40,42 @@ class StubElement {
     return this.childNodes.map((child) => child.textContent).join('');
   }
 
+  /** Like the browser: setting text replaces every child with one text node (none for ""). */
+  set textContent(value) {
+    for (const child of this.childNodes) child.parentNode = null;
+    this.childNodes = [];
+    if (String(value) !== '') this.appendChild(this.ownerDocument.createTextNode(String(value)));
+  }
+
+  get nextSibling() {
+    const siblings = this.parentNode ? this.parentNode.childNodes : [];
+    return siblings[siblings.indexOf(this) + 1] ?? null;
+  }
+
+  insertBefore(child, reference) {
+    if (reference === null || reference === undefined) return this.appendChild(child);
+    if (child.parentNode) child.parentNode.removeChild(child);
+    const at = this.childNodes.indexOf(reference);
+    if (at === -1) throw new Error('insertBefore: the reference is not a child');
+    child.parentNode = this;
+    this.childNodes.splice(at, 0, child);
+    return child;
+  }
+
+  /** Every element below this one for which `test(element)` is true, in document order. */
+  findAll(test) {
+    const found = [];
+    const walk = (node) => {
+      for (const child of node.childNodes) {
+        if (child.nodeType !== 1) continue;
+        if (test(child)) found.push(child);
+        walk(child);
+      }
+    };
+    walk(this);
+    return found;
+  }
+
   setAttribute(name, value) {
     this.attributes.set(name, String(value));
   }

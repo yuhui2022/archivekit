@@ -199,6 +199,53 @@ test('router: an address change mounts the new view, and removes the old one', a
   assert.deepEqual(events(spy.log, 'destroy').map((e) => e.view), ['list', 'data']);
 });
 
+// ---- page title ----
+
+test('title: the archive title alone when a view has no name of its own, and "<view> - <archive>" when it has', async () => {
+  const log = [];
+  const named = (title) => ({
+    mount({ h }) {
+      const instance = { node: h('section', h('h2', 'x')), title };
+      log.push(instance);
+      return instance;
+    },
+  });
+  const views = { list: named(undefined), record: named('Record 7'), data: named('Data and sources') };
+  const { win, doc } = await begin({ views });
+  assert.equal(doc.title, 'Third archive');
+  win.location.hash = '#/data';
+  assert.equal(doc.title, 'Data and sources - Third archive');
+  win.location.hash = '#/r/7';
+  assert.equal(doc.title, 'Record 7 - Third archive');
+  win.location.hash = '#/';
+  assert.equal(doc.title, 'Third archive');
+});
+
+test('title: it is read again after an update, so a view can rename itself', async () => {
+  const state = { title: 'one' };
+  const views = {
+    ...spyViews().views,
+    list: {
+      mount({ h }) {
+        return { node: h('section', h('h2', 'x')), get title() { return state.title; }, update() { state.title = 'two'; } };
+      },
+    },
+  };
+  const { win, doc } = await begin({ views });
+  assert.equal(doc.title, 'one - Third archive');
+  win.location.hash = '#/?q=a';
+  assert.equal(doc.title, 'two - Third archive');
+});
+
+test('title: a view that fails is named in the title, and the next view sets its own', async () => {
+  const views = { ...spyViews().views, record: { mount() { throw new Error('x'); } } };
+  const { win, doc } = await begin({ views });
+  win.location.hash = '#/r/1';
+  assert.equal(doc.title, 'This page could not be shown - Third archive');
+  win.location.hash = '#/data';
+  assert.equal(doc.title, 'Third archive');
+});
+
 // ---- focus ----
 
 test('focus: opening a record or the Data page moves focus to its h2', async () => {

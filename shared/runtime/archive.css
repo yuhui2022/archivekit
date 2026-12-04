@@ -15,6 +15,18 @@
   border: 0;
 }
 
+/* Long values wrap instead of widening the page (task 2.7). A line break inside a
+   facet value is shown as a line break. In the results table it collapses to a space. */
+.cell,
+.facet-value,
+.gloss {
+  overflow-wrap: anywhere;
+}
+
+.multiline {
+  white-space: pre-line;
+}
+
 .skip-link {
   position: absolute;
   left: 0;

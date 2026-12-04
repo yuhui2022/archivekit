@@ -22,7 +22,9 @@
 //   focus      optional. The element to focus after the view is shown. Without it, the
 //              router focuses the first <h2> of the record and Data views, and leaves focus
 //              alone for the list view.
-// The context is { store, h, doc, route, navigate, cameFromRecord }:
+//   title      optional text, read after mount and after every update. The router sets the
+//              page title to "<title> - <archive title>", or to the archive title alone.
+// The context is { store, h, doc, win, route, navigate, cameFromRecord }:
 //   navigate(route, { replace })  writes the address. `replace: true` replaces the current
 //                                  history entry. Use it for typing in the search box, so a
 //                                  history entry is not added for every keystroke.
@@ -108,6 +110,13 @@ export function createRouter({ store, doc, win, main, views = VIEWS }) {
   let current = null; // { view, instance, route }
   let shown = false; // false until the first view is on the page, so the first view does not take focus
 
+  // The tab title names the archive, and the view when it has a name of its own:
+  // "Data and sources - <archive title>", or the title of the open record.
+  const siteTitle = store.config.title;
+  function setTitle(viewTitle) {
+    doc.title = typeof viewTitle === 'string' && viewTitle !== '' ? `${viewTitle} - ${siteTitle}` : siteTitle;
+  }
+
   function navigate(route, { replace = false } = {}) {
     const hash = serialize(route);
     if (replace) {
@@ -135,9 +144,11 @@ export function createRouter({ store, doc, win, main, views = VIEWS }) {
       previous.route = route;
       try {
         previous.instance.update(route);
+        setTitle(previous.instance.title);
       } catch (error) {
         current = null;
         showViewError(main, h, error);
+        setTitle('This page could not be shown');
       }
       return;
     }
@@ -152,18 +163,20 @@ export function createRouter({ store, doc, win, main, views = VIEWS }) {
     current = null;
 
     const cameFromRecord = previous && previous.view === 'record' && route.view === 'list' ? previous.route.record : null;
-    const context = { store, h, doc, route, navigate, cameFromRecord };
+    const context = { store, h, doc, win, route, navigate, cameFromRecord };
     let instance;
     try {
       instance = views[route.view].mount(context);
     } catch (error) {
       showViewError(main, h, error);
+      setTitle('This page could not be shown');
       shown = true;
       return;
     }
     clear(main);
     main.appendChild(instance.node);
     current = { view: route.view, instance, route };
+    setTitle(instance.title);
     if (shown) focusAfterMount(route, instance);
     shown = true;
   }
