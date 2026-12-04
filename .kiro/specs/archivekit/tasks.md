@@ -598,12 +598,14 @@ All runtime files are plain browser ES modules. They import no package and no `n
   - Write `docs/make-your-own.md` (and put the same steps in the README) and follow it once from a clean folder, timing it. It must take under 15 minutes.
   - _Requirements: 13.2, 13.4_
 
-- [ ] 5.2 **Performance: search under 1 second, target 200 ms** (end-to-end test, kept, minimum version)
+- [x] 5.2 **SKIPPED for time (owner decision, 2026-12-04, not built).** **Performance: search under 1 second, target 200 ms** (end-to-end test, kept, minimum version)
   - `tests/e2e/latency.spec.mjs` per design 8.1: load time and 30 keystroke-to-render samples on the Ming app in Chromium. Fail when the median or the load time is over 1,000 ms. Warn over 200 ms. Write `test-results/latency.json`.
   - Record the median, the worst sample and the machine in the README.
   - If search plus rendering is slower than 1 s, fix the cause (render fewer rows or facet items, or update counts in place) before anything else in this phase.
   - Hard gate: under 1 second. Target only: 200 ms.
-  - _Requirements: 3.7 (Performance: search under 1 second, target 200 ms)_
+  - **Skipped for time, by the owner, on 2026-12-04.** The owner stated that the steering rule "never cut the performance test" is superseded by the time left and the feature freeze. Nothing was built: there is no `tests/e2e/latency.spec.mjs` and no `test-results/latency.json`, and the requirement 3.7 gate is **not covered by an automated test**.
+  - What exists instead: one measurement made by hand on 4 Dec 2026 while checking task 4.2 (not kept as a test): Chrome 158, Windows 11, Intel Core Ultra 9 285H, 31 GB, a local server, the Ming app with all 10,021 rows. Twelve searches each took 65 to 90 ms from typing to the updated result count, including the 50 ms wait and the test tool's overhead, and the first view was ready 283 ms after the page was opened. The README quotes this as a by-hand measurement and says there is no automated latency test.
+  - _Requirements: 3.7 (Performance: search under 1 second, target 200 ms), not met by a test_
 
 - [ ] 5.3 Static-only and sub-path tests
   - `static-only.spec.mjs`: serve `dist/` with `python -m http.server` and run a search and a filter in both apps (no Node server).

@@ -35,4 +35,4 @@ Hard gate: under 1 second, measured end to end in a browser. 200 ms is the targe
 
 ## Deadline
 
-Submission: Devpost, Skeleton Crew, by 4 Dec 2026 14:00 PT (5 Dec 06:00 Beijing). Feature freeze 4 Dec 10:00 Beijing. Cut order if late: Export first, then phrase search. Never cut the performance test. **Export was cut on 4 Dec 2026 by the owner (task 2.11, requirements.md section 4, decision 9). Do not build it, and do not describe it in the README or the demo.**
+Submission: Devpost, Skeleton Crew, by 4 Dec 2026 14:00 PT (5 Dec 06:00 Beijing). Feature freeze 4 Dec 10:00 Beijing. Cut order if late: Export first, then phrase search. Never cut the performance test. **On 4 Dec 2026 the owner skipped the performance test (task 5.2) for time, which supersedes this rule. Do not build it now. The README states that there is no automated latency test.** **Export was cut on 4 Dec 2026 by the owner (task 2.11, requirements.md section 4, decision 9). Do not build it, and do not describe it in the README or the demo.**
