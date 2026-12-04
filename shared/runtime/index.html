@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="stylesheet" href="assets/archive.css">
+{{themeLink}}
+<script type="module" src="assets/app.mjs"></script>
+</head>
+<body>
+<a class="skip-link" href="#main" id="skip-link">Skip to the main content</a>
+<header class="site-header">
+<h1 class="site-title"><a href="#/">{{title}}</a></h1>
+</header>
+<main id="main" tabindex="-1">
+<noscript>
+<p>This archive needs JavaScript to search and filter. Turn JavaScript on and reload the page.</p>
+<p><a href="../../">All archives</a></p>
+</noscript>
+</main>
+<footer id="footer" class="site-footer"></footer>
+</body>
+</html>

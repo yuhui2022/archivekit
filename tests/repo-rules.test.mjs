@@ -298,6 +298,33 @@ function findAnalytics(text) {
   return found;
 }
 
+/**
+ * Ways to put markup or code into a page from a string. Browser code must use `h()` from
+ * dom.mjs, which makes text nodes only (tech rule, design 6.5). The scan is textual and
+ * does not strip comments, so a comment must not spell these out.
+ */
+const UNSAFE_DOM_RULES = [
+  { rule: 'innerHTML', regex: /\binnerHTML\b/g },
+  { rule: 'outerHTML', regex: /\bouterHTML\b/g },
+  { rule: 'insertAdjacentHTML', regex: /\binsertAdjacentHTML\b/g },
+  { rule: 'document.write', regex: /\bdocument\s*\.\s*write(?:ln)?\s*\(/g },
+  { rule: 'createContextualFragment', regex: /\bcreateContextualFragment\b/g },
+  { rule: 'DOMParser', regex: /\bDOMParser\b/g },
+  { rule: 'srcdoc', regex: /\bsrcdoc\b/gi },
+  { rule: 'eval', regex: /(?<![\w$.])eval\s*\(/g },
+  { rule: 'new Function', regex: /\bnew\s+Function\s*\(/g },
+  { rule: 'setTimeout with a string', regex: /\bset(?:Timeout|Interval)\s*\(\s*['"`]/g },
+  { rule: 'style attribute', regex: /setAttribute\s*\(\s*['"]style['"]/gi },
+];
+
+function findUnsafeDom(text) {
+  const found = [];
+  for (const { rule, regex } of UNSAFE_DOM_RULES) {
+    for (const m of text.matchAll(regex)) found.push({ rule, line: lineOf(text, m.index) });
+  }
+  return found;
+}
+
 /** Absolute `http(s)://` URLs, and protocol-relative URLs in `src`, `href` or `url()`. */
 function findExternalUrls(text, allowed = ALLOWED_EXTERNAL_URLS) {
   const found = [];
@@ -485,6 +512,13 @@ test('runtime: no external http(s) URL in shared/runtime except the documented o
   assert.deepEqual(scanFiles(listFiles('shared/runtime'), (text) => findExternalUrls(text)), []);
 });
 
+test('runtime: no innerHTML, outerHTML, insertAdjacentHTML or other string-to-markup API in shared/runtime', () => {
+  const files = listFiles('shared/runtime').filter(isScript);
+  // Guard against a vacuous pass: the runtime has had script files since task 2.1.
+  assert.ok(files.length > 0, 'shared/runtime has no script files to scan');
+  assert.deepEqual(scanFiles(files, findUnsafeDom), []);
+});
+
 test('no analytics or tracking strings in shared/runtime, the root index.html or apps/', () => {
   const files = [
     ...listFiles('shared/runtime'),
@@ -581,6 +615,23 @@ test('self-check: findForbiddenImports rejects packages, node: modules and bad p
   assert.deepEqual(reasons("export const letters = Array.from('abc');"), []);
   assert.deepEqual(reasons("const url = new URL('./records.json', import.meta.url);"), []);
   assert.deepEqual(reasons('const important = 1; reimport(x);'), []);
+});
+
+test('self-check: findUnsafeDom', () => {
+  const rules = (text) => findUnsafeDom(text).map((h) => h.rule);
+  assert.deepEqual(rules('el.innerHTML = x;'), ['innerHTML']);
+  assert.deepEqual(rules('el.outerHTML = x; el.insertAdjacentHTML("beforeend", x);'), ['outerHTML', 'insertAdjacentHTML']);
+  assert.deepEqual(rules('document.write(x); document . writeln(y)'), ['document.write', 'document.write']);
+  assert.deepEqual(rules('range.createContextualFragment(x); new DOMParser()'), ['createContextualFragment', 'DOMParser']);
+  assert.deepEqual(rules('eval("1"); new Function("return 1")'), ['eval', 'new Function']);
+  assert.deepEqual(rules('setTimeout("run()", 5); setInterval(`x`, 5)'), ['setTimeout with a string', 'setTimeout with a string']);
+  assert.deepEqual(rules("el.setAttribute('style', 'color: red')"), ['style attribute']);
+  assert.deepEqual(rules('<iframe srcdoc="x">'), ['srcdoc']);
+  assert.equal(findUnsafeDom('a\nb\nel.innerHTML = 1')[0].line, 3);
+  // Safe code passes.
+  assert.deepEqual(rules('el.textContent = x; el.appendChild(doc.createTextNode(x)); setTimeout(fn, 50);'), []);
+  assert.deepEqual(rules('const evaluate = 1; medieval(2); obj.eval(3); retrieval = 4;'), []);
+  assert.deepEqual(rules('el.setAttribute("class", "a"); const writer = document.writer;'), []);
 });
 
 test('self-check: findAnalytics', () => {
