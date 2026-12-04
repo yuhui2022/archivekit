@@ -52,6 +52,11 @@ export function mount(context) {
   /** Go to a new state. `focus` names what to focus once the page has been redrawn. */
   function go(state, { replace = false, focus = null } = {}) {
     pendingFocus = focus;
+    // Keep the state just sent as this view's own current state, at once. A browser changes the address
+    // now and fires `hashchange` a moment later. If the search timer (or a range timer) fires in that gap,
+    // it builds its address from `route.state`, and with the older state it would write the old filters
+    // back and drop this change (task 4.1b). `update()` replaces this with the real route when it arrives.
+    route = { ...route, state };
     navigate({ view: 'list', record: null, state }, { replace });
   }
 

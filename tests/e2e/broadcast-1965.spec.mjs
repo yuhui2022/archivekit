@@ -189,10 +189,33 @@ test('ownership and search together: both must hold', async ({ page }) => {
   const expected = ROWS.filter((r) => r[COL.ownership] === 'GOVT' && haystack(r).includes('shanghai')).length;
   expect(expected).toBeGreaterThan(0);
   await page.locator('#search-input').fill('shanghai');
-  await expect(count(page)).toHaveText(matchText(containing('shanghai').length)); // wait for the search, as a person does (see the note at "Clear")
-  await ownership(page, /^GOVT \d+$/).check();
+  await ownership(page, /^GOVT \d+$/).check(); // at once, with no wait: the click used to be lost (task 4.1b)
   await expect(count(page)).toHaveText(matchText(expected));
   expect(await hash(page)).toBe('#/?q=shanghai&f.ownership=GOVT');
+});
+
+test('a filter clicked 40 to 52 ms after typing is never lost, whatever the timing (the race of task 4.1b)', async ({ page }) => {
+  // The browser changes the address at once and fires hashchange a moment later. The search timer fires 50 ms
+  // after the last keystroke. A click 46 to 49 ms after it used to be lost, because the timer built its address
+  // from the older filters. The click is made from inside the page at an exact delay, so the timing is not left
+  // to Playwright's own pauses. Before the fix: lost in 19 of 25 tries at 46 ms, 24 of 25 at 48, 25 of 25 at 49.
+  const expected = ROWS.filter((r) => r[COL.ownership] === 'GOVT' && haystack(r).includes('peking')).length;
+  for (const delay of [0, 30, 40, 46, 47, 48, 49, 50, 51, 52]) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await page.goto(`${APP}#/`);
+      await expect(count(page)).toHaveText('569 records');
+      await page.evaluate(async (ms) => {
+        const input = document.getElementById('search-input');
+        input.value = 'peking';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await new Promise((resolve) => setTimeout(resolve, ms));
+        document.querySelector('.facet[data-key="ownership"] input[type="checkbox"]').click();
+      }, delay);
+      await expect(count(page), `click ${delay} ms after typing, try ${attempt + 1}`).toHaveText(matchText(expected));
+      expect(await hash(page), `click ${delay} ms after typing, try ${attempt + 1}`).toBe('#/?q=peking&f.ownership=GOVT');
+      await expect(ownership(page, /^GOVT \d+$/)).toBeChecked();
+    }
+  }
 });
 
 test('city: "LHASA, TIBET" has a comma, selects exactly its 4 rows, and the address restores it in a new tab', async ({ page }) => {
@@ -266,12 +289,7 @@ test('power: a range ignores rows with no power, and "Not listed only" finds the
 
 test('"Clear search and filters" empties the search, the facets and the ranges at once', async ({ page }) => {
   await page.locator('#search-input').fill('peking');
-  // Wait for the search to show before clicking a filter. A click that lands 46 to 49 ms after the last
-  // keystroke is lost: the search timer (50 ms) fires between the click and the browser's hashchange, and
-  // writes the old filters back. Playwright's check() lands in that window. A person does not, because
-  // they look at the results first. The race is reported in the task 4.1a note, not hidden here.
-  await expect(count(page)).toHaveText(matchText(containing('peking').length));
-  await ownership(page, /^GOVT \d+$/).check();
+  await ownership(page, /^GOVT \d+$/).check(); // at once (task 4.1b fixed the click being lost here)
   await expect(page.locator('.facet[data-key="ownership"]').getByRole('checkbox', { name: /^GOVT \d+$/ })).toBeChecked();
   await page.locator('#range-freq_khz-min').fill('1000');
   await expect(count(page)).not.toHaveText('569 records');
@@ -431,8 +449,7 @@ test('the Data page: the original CSV downloads as the original bytes', async ({
 
 test('a shared address restores search, a filter, a sort and a page in a new tab', async ({ page }) => {
   await page.locator('#search-input').fill('peking');
-  await expect(count(page)).toHaveText(matchText(containing('peking').length)); // wait for the search, as a person does
-  await ownership(page, /^GOVT \d+$/).check();
+  await ownership(page, /^GOVT \d+$/).check(); // at once, with no wait (task 4.1b)
   const frequency = page.getByRole('button', { name: 'Frequency (kHz)', exact: true });
   await frequency.click();
   await frequency.click();

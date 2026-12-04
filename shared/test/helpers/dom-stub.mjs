@@ -199,17 +199,32 @@ export function makeDocument() {
  * `hashchange` straight away (a browser fires it a moment later).
  * `replaceState` changes the hash without an entry and without an event.
  */
-export function makeWindow(initialHash = '') {
+export function makeWindow(initialHash = '', { deferHashchange = false } = {}) {
   const listeners = [];
+  let queued = 0; // hashchange events that a browser has not delivered yet
+  const deliver = () => {
+    while (queued > 0) {
+      queued--;
+      for (const listener of listeners) listener({ type: 'hashchange' });
+    }
+  };
   const win = {
     entries: [initialHash],
+    /**
+     * Only with `deferHashchange`: the number of events waiting, and a way to deliver them. A real
+     * browser changes `location.hash` at once and fires `hashchange` a moment later, and code that runs
+     * in that gap sees the new hash but has not been told. Tests use this to reproduce that gap.
+     */
+    pendingHashchanges: () => queued,
+    deliverHashchange: deliver,
     location: {
       get hash() { return win.entries[win.entries.length - 1]; },
       set hash(value) {
         const next = value.startsWith('#') ? value : `#${value}`;
         if (next === win.location.hash) return;
         win.entries.push(next);
-        for (const listener of listeners) listener({ type: 'hashchange' });
+        if (deferHashchange) queued++;
+        else for (const listener of listeners) listener({ type: 'hashchange' });
       },
     },
     history: {

@@ -24,11 +24,11 @@ export function jsonFetch(records, meta) {
  * `tweak(meta, records)` may change the data before it is served.
  * @returns {Promise<{ doc, win, app, main, footer }>}
  */
-export async function boot({ hash = '', tweak = null, data = null } = {}) {
+export async function boot({ hash = '', tweak = null, data = null, deferHashchange = false } = {}) {
   const { records, meta } = data ?? thirdArchive();
   if (tweak) tweak(meta, records);
   const doc = makeDocument();
-  const win = makeWindow(hash);
+  const win = makeWindow(hash, { deferHashchange });
   const app = await start({ doc, win, fetchImpl: jsonFetch(records, meta) });
   return { doc, win, app, main: doc.getElementById('main'), footer: doc.getElementById('footer') };
 }

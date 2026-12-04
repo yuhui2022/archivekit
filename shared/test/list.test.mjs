@@ -108,6 +108,134 @@ test('page: the search help says a quoted phrase is an exact substring with its 
   assert.match(SEARCH_HELP, /"red apple"/);
 });
 
+// ---- a control clicked while a search is waiting (task 4.1b) ----
+//
+// A real browser changes `location.hash` at once and fires `hashchange` a moment later. If the 50 ms
+// search timer fires in that gap, the view must build its address from the state it has just sent,
+// not from the older one it still holds. These tests use a window that holds `hashchange` back
+// (`deferHashchange`) to reproduce the gap. In a browser the gap was found at 46 to 49 ms after the
+// last keystroke, where the click was lost in 19 to 25 of 25 tries.
+
+async function typedThenClick(t, click, { deliverFirst = false } = {}) {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { main, win } = await boot({ deferHashchange: true });
+  const box = searchBox(main);
+  box.value = 'alpha';
+  box.dispatch('input');
+  t.mock.timers.tick(49); // the 50 ms wait is not over yet
+  const entries = win.entries.length;
+  click(main);
+  assert.equal(win.pendingHashchanges(), 1, 'the click changed the address, and the browser has not said so yet');
+  if (deliverFirst) win.deliverHashchange();
+  t.mock.timers.tick(1); // the search timer fires now
+  win.deliverHashchange();
+  return { main, win, box, entries };
+}
+
+test('race helper: the test window fires hashchange at once by default, and holds it back only when asked', () => {
+  const seen = [];
+  const now = makeWindow('');
+  now.addEventListener('hashchange', () => seen.push('now'));
+  now.location.hash = '#/a';
+  assert.deepEqual(seen, ['now']);
+  assert.equal(now.pendingHashchanges(), 0);
+
+  const later = makeWindow('', { deferHashchange: true });
+  later.addEventListener('hashchange', () => seen.push('later'));
+  later.location.hash = '#/b';
+  later.location.hash = '#/c';
+  assert.equal(later.location.hash, '#/c', 'the address has changed');
+  assert.deepEqual(seen, ['now'], 'but nobody has been told');
+  assert.equal(later.pendingHashchanges(), 2);
+  later.deliverHashchange();
+  assert.deepEqual(seen, ['now', 'later', 'later']);
+  assert.equal(later.pendingHashchanges(), 0);
+  later.location.hash = '#/c'; // no change, no event
+  assert.equal(later.pendingHashchanges(), 0);
+});
+
+test('race: a facet value checked in the gap before hashchange is kept when the search timer fires', async (t) => {
+  const { main, win, box, entries } = await typedThenClick(t, (m) => {
+    const input = itemFor(fieldset(m, 'city'), 'Suzhou').input;
+    input.checked = true;
+    input.dispatch('change');
+  });
+  assert.equal(win.location.hash, '#/?q=alpha&f.city=Suzhou');
+  assert.equal(statusText(main), '2 of 30 records match');
+  assert.equal(box.value, 'alpha');
+  assert.equal(itemFor(fieldset(main, 'city'), 'Suzhou').input.checked, true, 'the box is still checked');
+  assert.equal(win.entries.length, entries + 1, 'the click is one history entry, and the search added none');
+});
+
+test('race: a sort clicked in the gap is kept when the search timer fires', async (t) => {
+  const { main, win, box } = await typedThenClick(t, (m) => {
+    m.querySelector('thead').querySelectorAll('th')[2].querySelector('button').dispatch('click');
+  });
+  assert.equal(win.location.hash, '#/?q=alpha&sort=year:asc');
+  assert.equal(main.querySelector('thead').querySelectorAll('th')[2].getAttribute('aria-sort'), 'ascending');
+  assert.equal(box.value, 'alpha');
+  assert.equal(statusText(main), '3 of 30 records match');
+});
+
+test('race: "Not listed only" on a range, clicked in the gap, is kept when the search timer fires', async (t) => {
+  const { main, win } = await boot({ deferHashchange: true });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const box = searchBox(main);
+  box.value = 'year';
+  box.dispatch('input');
+  t.mock.timers.tick(49);
+  const missing = byId(main, 'range-year-missing');
+  missing.checked = true;
+  missing.dispatch('change');
+  t.mock.timers.tick(1);
+  win.deliverHashchange();
+  assert.equal(win.location.hash, '#/?q=year&r.year=missing');
+  assert.equal(statusText(main), '2 of 30 records match');
+  assert.equal(byId(main, 'range-year-missing').checked, true);
+  assert.equal(box.value, 'year');
+});
+
+test('race: the same click is kept when hashchange arrives before the timer fires (the usual order)', async (t) => {
+  const { main, win, box } = await typedThenClick(t, (m) => {
+    const input = itemFor(fieldset(m, 'city'), 'Suzhou').input;
+    input.checked = true;
+    input.dispatch('change');
+  }, { deliverFirst: true });
+  assert.equal(win.location.hash, '#/?q=alpha&f.city=Suzhou');
+  assert.equal(statusText(main), '2 of 30 records match');
+  assert.equal(box.value, 'alpha');
+});
+
+test('race: after the click, more typing builds on the filters that were just chosen', async (t) => {
+  const { main, win, box } = await typedThenClick(t, (m) => {
+    const input = itemFor(fieldset(m, 'city'), 'Suzhou').input;
+    input.checked = true;
+    input.dispatch('change');
+  });
+  box.value = 'alpha beta';
+  box.dispatch('input');
+  t.mock.timers.tick(50);
+  assert.equal(win.location.hash, '#/?q=alpha+beta&f.city=Suzhou');
+  assert.equal(statusText(main), '1 of 30 records match');
+});
+
+test('race: with no click, the search alone commits as before, and a click long after typing is unaffected', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { main, win } = await boot({ deferHashchange: true });
+  const box = searchBox(main);
+  box.value = 'alpha';
+  box.dispatch('input');
+  t.mock.timers.tick(50);
+  assert.equal(win.location.hash, '#/?q=alpha');
+  const input = itemFor(fieldset(main, 'city'), 'Suzhou').input;
+  input.checked = true;
+  input.dispatch('change');
+  win.deliverHashchange();
+  t.mock.timers.tick(200);
+  assert.equal(win.location.hash, '#/?q=alpha&f.city=Suzhou');
+  assert.equal(statusText(main), '2 of 30 records match');
+});
+
 // ---- ui.helpText (task 4.1a) ----
 
 const APP_HELP = 'Values are stored in one script, so a search typed in another finds nothing. A phrase such as "pi tan" is exact.';
