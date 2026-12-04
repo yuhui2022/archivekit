@@ -4,7 +4,7 @@ Drafts for the owner, written on 4 Dec 2026. Nothing here is a claim that has no
 
 **Deadline:** Devpost, Skeleton Crew, 4 Dec 2026 14:00 PT, which is **5 Dec 2026 06:00 Beijing**. The plan's own target of 22:00 Beijing on 4 Dec is a margin, not the deadline.
 
-**What the push blocks.** None of the three live addresses exists until the commits are pushed and the Pages workflow has run. The public repository URL shows the old prototype until then. Everything below that points at a live page waits for the push.
+**Status of the push: done.** The commits were pushed on 4 Dec 2026 (`132d474..bbea4fa`), Pages run #13 succeeded, and the three live addresses answer. They were checked in Chrome. See task 5.8 in `tasks.md` for the evidence.
 
 ---
 
@@ -14,7 +14,7 @@ Drafts for the owner, written on 4 Dec 2026. Nothing here is a claim that has no
 
 **Before recording**
 
-1. Use the live addresses once they work. Until then, run `npm run build` and `npm run serve` and use `http://127.0.0.1:8080/archivekit/`.
+1. Use the live addresses for scenes 1 to 5 (`https://yuhui2022.github.io/archivekit/` and the two app addresses). For the 1:50 scene use the local server, `npm run build` then `npm run serve`, at `http://127.0.0.1:8080/archivekit/`, because that scene builds a new archive. Run both from the machine you record on, with the network route that works for it. The landing page logs one harmless console error (a missing favicon). Do not open the browser's developer tools on it.
 2. For the 1:50 scene, make the folder `apps/lighthouses/` from the README example (the CSV and the config in the section "Make your own archive"), and open it in the editor. Have a terminal open in the repository folder. **Delete `apps/lighthouses/` after recording**, and check `git status` is clean, so the demo archive is not committed.
 3. Close other tabs, notifications and anything that shows a name or a password.
 
@@ -107,29 +107,29 @@ ArchiveKit was built spec first, with Kiro. The author wrote the brief and appro
 
 ## 4. Pre-submission checklist (task 6.4)
 
-Checked on 4 Dec 2026 against the local repository. "Not yet" means it cannot be true until the push.
+Checked on 4 Dec 2026, after the push, against the local repository, the GitHub API and the live site.
 
 | Item (Requirements 15 and 17) | Status |
 |---|---|
-| The repository is public on GitHub, not GitLab or Bitbucket, and is `yuhui2022/archivekit` | The remote is right. Open it in a private browser window to confirm it is public. |
-| What the public repository shows is the finished project | **Not yet.** Sixteen commits are waiting for the push. |
+| The repository is public on GitHub, not GitLab or Bitbucket, and is `yuhui2022/archivekit` | Yes. The GitHub API reports public, default branch `main`, licence MIT. Still open it once in a private browser window. |
+| What the public repository shows is the finished project | Yes. `main` on GitHub is the same commit as the local `main`, and `README.md` on `main` is the new one. |
 | An MIT `LICENSE` file at the root | Yes. A test checks it. |
 | A `.kiro` folder at the root, and `.gitignore` does not exclude it | Yes. A test checks it. |
 | `shared/`, `apps/broadcast-1965/`, `apps/ming-print-index/`, `index.html`, `README.md` and `LICENSE` at the root | Yes. A test checks it. |
 | English in the interface, docs, commit messages and comments | Yes. `npm run lint:lang` checks it. Commit messages follow it by convention. |
 | The README states the purpose, the Skeleton Crew framing, the live links, how Kiro was used, the three licence statements, and neither banned sentence | Yes. Tests check the statements, the banned sentences and the two citation strings. |
 | Both citation strings exact in each app | Yes. A test checks both configs against the steering file. |
-| Working GitHub Pages addresses for both apps | **Not yet.** Needs the push and a green Pages run. The last Pages run (#12) failed at the deploy step with "No artifacts named github-pages were found", although its tests and build passed. The workflow file was unchanged from the runs before it. |
+| Working GitHub Pages addresses for both apps | Yes. Pages run #13 (commit `bbea4fa`) succeeded. Run #12 had failed at the deploy step with "No artifacts named github-pages were found"; the failure was transient and did not repeat. The three addresses answer, and the live CSVs are byte-identical to the pinned files. |
 | The Pages source is set to "GitHub Actions" | Done by the owner on 3 Dec (runs #10 and #11 deployed). Confirm in the repository settings. |
 | A text description | Draft in section 2. |
 | A demo video under 3 minutes, public on YouTube | The owner records and uploads it (tasks 6.1 and 6.2). Script in section 1. Check it plays while logged out. |
 | A write-up of how Kiro was used | Draft in section 3. |
 | The video shows both apps, a search and a filter in each, the Data page reports, and the "make a third archive" step | Covered by the script: both apps and their searches and filters from 0:12 to 1:28, the Data pages at 0:40 and 1:28, and the third archive at 1:50. |
 
-**After the push, in this order**
+**Remaining steps, in this order**
 
-1. Wait for the Pages run to go green. If the deploy step fails again as run #12 did, re-run the failed job in the Actions tab.
-2. Open the three addresses and check each answers and shows its records. Open one record address and one filtered address in a new tab.
-3. Open the repository in a private browser window: public, MIT shown by GitHub, `.kiro` visible at the root, two folders under `apps/`.
+1. Done: Pages run #13 is green.
+2. Done: the three addresses answer and show their records. A record address and a filtered address were opened in a new tab.
+3. Open the repository in a private browser window: public, MIT shown by GitHub, `.kiro` visible at the root, two folders under `apps/`. (The API already reports this; the private window is the owner's final look.)
 4. Record, upload, then paste the YouTube address into the Devpost form and into section 2.
 5. Submit on Devpost, Skeleton Crew, before 5 Dec 06:00 Beijing.

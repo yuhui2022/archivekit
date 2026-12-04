@@ -168,11 +168,11 @@ Three specs, each with `requirements.md`, `design.md` and `tasks.md`. The counts
 
 | Spec | What it covers | Tasks |
 |---|---|---|
-| [`archivekit`](.kiro/specs/archivekit/) ([requirements](.kiro/specs/archivekit/requirements.md), [design](.kiro/specs/archivekit/design.md), [tasks](.kiro/specs/archivekit/tasks.md)) | The template: 17 requirements, the build, the runtime, tests and submission. | 37 ticked, 18 open |
-| [`broadcast-1965`](.kiro/specs/broadcast-1965/) ([requirements](.kiro/specs/broadcast-1965/requirements.md), [design](.kiro/specs/broadcast-1965/design.md), [tasks](.kiro/specs/broadcast-1965/tasks.md)) | The first app: its config, filters, the Data page figures, and the browser tests. | 3 ticked, 1 open |
-| [`ming-print-index`](.kiro/specs/ming-print-index/) ([requirements](.kiro/specs/ming-print-index/requirements.md), [design](.kiro/specs/ming-print-index/design.md), [tasks](.kiro/specs/ming-print-index/tasks.md)) | The second app: the 11 labels, the glosses, the 4,441-choice Printer facet, the row 1872 report. | 3 ticked, 3 open |
+| [`archivekit`](.kiro/specs/archivekit/) ([requirements](.kiro/specs/archivekit/requirements.md), [design](.kiro/specs/archivekit/design.md), [tasks](.kiro/specs/archivekit/tasks.md)) | The template: 17 requirements, the build, the runtime, tests and submission. | 41 ticked, 14 open |
+| [`broadcast-1965`](.kiro/specs/broadcast-1965/) ([requirements](.kiro/specs/broadcast-1965/requirements.md), [design](.kiro/specs/broadcast-1965/design.md), [tasks](.kiro/specs/broadcast-1965/tasks.md)) | The first app: its config, filters, the Data page figures, and the browser tests. | 4 ticked, 0 open |
+| [`ming-print-index`](.kiro/specs/ming-print-index/) ([requirements](.kiro/specs/ming-print-index/requirements.md), [design](.kiro/specs/ming-print-index/design.md), [tasks](.kiro/specs/ming-print-index/tasks.md)) | The second app: the 11 labels, the glosses, the 4,441-choice Printer facet, the row 1872 report. | 4 ticked, 2 open |
 
-The task counts are as of writing. A ticked task is not always a built one: the template spec ticks task 2.11 (cut) and task 4.3 (skipped for time), each with its reason written under it, and the Ming spec ticks its integrity task (M2) the same way.
+The task counts are as of writing. A ticked task is not always a built one: the template spec ticks task 2.11 (cut) and tasks 4.3 and 5.2 (skipped for time), each with its reason written under it, and the Ming spec ticks its integrity task (M2) the same way. The open ones include task 4.4 (the Ming browser tests, not started) and the phase 6 tasks that are the author's to do.
 
 The two app specs name the template spec in their first lines and add only what is particular to the app. Each was written and approved before its app was built, and each was checked against the real CSV first: the drafted config was built in a temporary folder and its pages rendered with the real code before the owner saw it.
 

@@ -491,8 +491,9 @@ All runtime files are plain browser ES modules. They import no package and no `n
   - Not done here: the CI step that installs Chromium and runs `npm run test:e2e` is task 5.3. The README note about the Chrome fallback and the two ports is task 5.6.
   - _Requirements: 11.x, 10.x, 9.5_
 
-- [ ] 3.5 Add to CI and push
+- [x] 3.5 Add to CI and push
   - `build --all` now includes the app. Commit and push. Check the live URL `https://yuhui2022.github.io/archivekit/apps/broadcast-1965/`.
+  - **Done 2026-12-04, with the push of 18 commits** (see 5.8 for the push, the run and the evidence). The Broadcast app is live and was checked in Chrome on the live address: 569 records on 12 pages; the footer citation exact; `peking` finds 317; ownership `GOVT` with the search gives 275, and that address restores the same view in a new tab; record 516 opens by address, shows `not listed`, with the citation exact; the Data page shows `273 of 569 (48%)`, `Data rows 182 and 183` and `Data row 516 (City: TIENTSIN; Frequency (kHz): 920)`; the CSV downloads from the live site as the original bytes; and axe finds no violations on the list, a record and the Data page.
   - _Requirements: 8.2, 8.3_
 
 **Checkpoint 3:** Broadcast 1965 is live, tests pass, you review it.
@@ -567,8 +568,9 @@ All runtime files are plain browser ES modules. They import no package and no `n
   - **Not started, on the owner's instruction.** The Ming app has no permanent browser test. Its behaviour was checked once by hand in Chrome on 4 Dec 2026 (55 checks, including axe on six pages at 360 and 1280 px), and that check was not kept. The README must say this and must not claim Ming browser tests. The `apps` project in `playwright.config.mjs` runs only the Broadcast spec.
   - _Requirements: 12.x, 10.x, 9.x, 4.8_
 
-- [ ] 4.5 Add to CI and push
+- [x] 4.5 Add to CI and push
   - Check the live URL `https://yuhui2022.github.io/archivekit/apps/ming-print-index/`.
+  - **Done 2026-12-04, with the same push** (see 5.8). The Ming app is live and was checked in Chrome on the live address: 10,021 records on 201 pages; the footer citation exact; the help paragraph about simplified characters shown; `"pi tan"` finds 1 and `pi tan` finds 63; a simplified `书` finds nothing and a traditional `書` finds 955; County `''` selects 720 from the address; record 1872 shows all 665 characters with its heading and the citation exact; the Data page shows `665 characters in data row 1872 (Title: 高季迪賦姑蘇雜咏一卷)` with the source-error note, 5 duplicate sets and 45 non-ASCII rows, and nothing on it says public domain or licence; the CSV downloads as the original bytes with its byte order mark; and axe finds no violations on the list, record 1872 and the Data page at 1280 px, and on the list and record 1872 at 360 px, with no sideways scroll. These are one-off checks and are not kept as a test (4.4 was not started).
   - _Requirements: 8.2, 8.3_
 
 - [ ] 4.6 Cross-app re-verification
@@ -643,9 +645,17 @@ All runtime files are plain browser ES modules. They import no package and no `n
   - In a fresh temporary folder: `git clone https://github.com/yuhui2022/archivekit.git`, `npm ci`, `npm test`, `npm run build`, serve `dist/`, and open both apps. Write down every step that needed knowledge outside the README, then fix the README.
   - _Requirements: 13.4, 14.3_
 
-- [ ] 5.8 Final CI and live check
+- [x] 5.8 Final CI and live check
   - Push. Confirm CI is green and both apps and the landing page work at the three lowercase URLs, including a shared record URL and a filtered URL opened in a new tab.
   - Confirm the repository settings: public, MIT shown by GitHub, `.kiro` visible at the root, two app folders under `apps/`.
+  - **Done 2026-12-04 (about 22:30 Beijing, 7.5 hours before the deadline).**
+  - **The push.** The environment's `HTTPS_PROXY` and `HTTP_PROXY` pointed at `127.0.0.1:7890`, where nothing listened, so no push was possible for many hours and 18 commits waited locally. The owner approved one route: the push through `127.0.0.1:10808`, the proxy that Windows itself is set to (`xray` listens there), as a one-command override and nothing else. I ran it as `git -c http.proxy=http://127.0.0.1:10808 push origin main`. No git config was changed (`git config --get http.proxy` is empty), nothing on 7890 was restarted, and the environment variables were not touched. Before pushing I asked the remote for its `main` (`git ls-remote` by the same route): it was `132d474`, my last pushed commit, so the push was a plain fast-forward with no force. Result: `132d474..bbea4fa  main -> main`. The same route (10808) was used afterwards for the GitHub API reads, and Chrome used the system proxy on its own.
+  - **CI.** Pages run **#13** for `bbea4fa`: status completed, conclusion **success**. The `test` job passed (`npm ci`, `npm test`, `npm run build`) and the `deploy` job passed, including `actions/deploy-pages@v5`. The failure of run #12 (`No artifacts named "github-pages" were found`, at `deploy-pages`, with the same workflow file) did not repeat, which fits the transient explanation. No re-run was needed.
+  - **Live addresses.** `https://yuhui2022.github.io/archivekit/`, `.../apps/broadcast-1965/` and `.../apps/ming-print-index/` all answer 200, and so do the data files (`meta.json`, `records.json`), a script, a stylesheet and a view module of each app (200 with the right content types); an address that does not exist answers 404. **Both CSVs on the live site are byte-identical to the local files** (SHA-256 `e03ce14a…` and `a29d8406…`). The landing page links to `apps/broadcast-1965/`, `apps/ming-print-index/` and `https://github.com/yuhui2022/archivekit`.
+  - **Repository.** Through the GitHub API: public (`private=False`), default branch `main`, licence `MIT` shown by GitHub, not archived. The root holds `.gitattributes`, `.github`, `.gitignore`, `.kiro`, `LICENSE`, `README.md`, `apps`, `index.html`, `package-lock.json`, `package.json`, `playwright.config.mjs`, `shared` and `tests`. `apps/` holds `broadcast-1965` and `ming-print-index`. `.kiro/` holds `hooks`, `specs` and `steering`, with the 3 specs, 7 steering files and 5 hooks. The committed `.gitignore` has no rule that ignores `.kiro`. `README.md` on `main` is 24,133 characters.
+  - **In a real browser on the live site** (Chrome, 1280 px and 360 px): the checks listed under 3.5 and 4.5 passed, and a **filtered address opened in a new tab restores the same view** (275 rows, `peking` in the box, `GOVT` checked, matching the 275 counted from the local CSV). A record address opens directly. There was no console error, no HTTP error and no request to any other site on any app page.
+  - **One finding, not fixed.** The landing page (`index.html`) logs one console error, a 404 for `https://yuhui2022.github.io/favicon.ico`, because it does not declare an icon the way the two app pages do (`<link rel="icon" href="data:,">`). It is harmless and the apps are clean. The landing page has a test that forbids resources it does not need, so a fix needs a one-line change and a test change; I left it for the owner to decide.
+  - **My first live check had two false alarms, both mine**: a selector that did not suit the landing page, and a count read before the page had updated. Both were corrected and rerun, and the table above is from the rerun.
   - _Requirements: 8.x, 15.1 to 15.4_
 
 **FEATURE FREEZE (4 Dec 10:00):** after this, only bug fixes and submission work.

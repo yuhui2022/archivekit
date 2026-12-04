@@ -2,7 +2,7 @@
 
 **Template spec:** `.kiro/specs/archivekit/` (Core). These tasks are the app's slice of Core tasks 3.2 to 3.5. They do not restate the Core. Requirements are in `requirements.md` and the design in `design.md`, both in this folder.
 
-Status: **APPROVED** by the owner on 2026-12-04 (Core task 3.1). B1 is done. B2 to B4 wait for their turn.
+Status: **APPROVED** by the owner on 2026-12-04 (Core task 3.1). B1 to B4 are all done, and the app is live.
 
 Rules for every task (from the Core list, unchanged):
 
@@ -30,7 +30,7 @@ Rules for every task (from the Core list, unchanged):
   - Done when: the new tests pass, deliberate runtime bugs are caught, and axe finds no serious or critical violation on the list, a record and the Data page at 360 px and 1280 px.
   - _Requirements: 11.x, 10.x, Core 9.5_
 
-- [ ] B4 Build in CI, push, live check (Core 3.5)
+- [x] B4 Build in CI, push, live check (Core 3.5) **Done 2026-12-04** (evidence in the Core `tasks.md`, tasks 3.5 and 5.8)
   - `build --all` now includes the app. Push with plain `git push` (the proxy at `127.0.0.1:7890` must be up; do not bypass it). Wait for the Pages run to succeed.
   - Done when: `https://yuhui2022.github.io/archivekit/apps/broadcast-1965/` answers 200, the page shows 569 records, and the footer shows the citation exactly. The landing page still answers 200.
   - _Requirements: Core 8.2, 8.3_

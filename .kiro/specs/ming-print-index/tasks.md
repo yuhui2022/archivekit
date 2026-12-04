@@ -2,7 +2,7 @@
 
 **Template spec:** `.kiro/specs/archivekit/` (Core). These tasks are the app's slice of Core tasks 4.1a to 4.6. They do not restate the Core. Requirements are in `requirements.md` and the design in `design.md`, both in this folder.
 
-Status: **APPROVED** by the owner on 2026-12-04 (Core task 4.1). M0 is done. M1 to M5 wait for their turn.
+Status: **APPROVED** by the owner on 2026-12-04 (Core task 4.1). M0, M1 and M4 are done and the app is live. M2 was skipped for time and M3 was not started, both on the owner's instruction. M5 (`verify:apps`) was not built.
 
 Rules for every task (from the Core list, unchanged):
 
@@ -36,7 +36,7 @@ Rules for every task (from the Core list, unchanged):
   - Done when: the new tests pass, deliberate bugs in the config and the runtime are caught (as for Broadcast), axe finds no violation on the list, record 1872 and the Data page at 360 px and 1280 px, and the 33 Broadcast tests and 14 fixture tests still pass.
   - _Requirements: 12.x, Core 10.x, 9.x, 4.8_
 
-- [ ] M4 Build in CI, push, live check (Core 4.5)
+- [x] M4 Build in CI, push, live check (Core 4.5) **Done 2026-12-04** (evidence in the Core `tasks.md`, tasks 4.5 and 5.8)
   - `build --all` now builds both apps. Push with plain `git push` (the proxy at `127.0.0.1:7890` must be up; do not bypass it). Wait for the Pages run to succeed.
   - Done when: `https://yuhui2022.github.io/archivekit/apps/ming-print-index/` answers 200, the page shows 10,021 records, the footer shows the citation exactly, the Broadcast app and the landing page still answer 200.
   - _Requirements: Core 8.2, 8.3_
