@@ -15,8 +15,9 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createStaticServer } from '../../shared/build/serve.mjs';
+import { FIXTURE_PORT } from './ports.mjs';
 
-export const PORT = 4173;
+export const PORT = FIXTURE_PORT;
 export const BASE = '/archivekit';
 export const APP_PATH = `${BASE}/apps/third-archive/`;
 

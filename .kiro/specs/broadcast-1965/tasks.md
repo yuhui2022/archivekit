@@ -25,7 +25,7 @@ Rules for every task (from the Core list, unchanged):
   - Done when: the test passes, and a deliberate change to a copy of the CSV (one cell, one dropped row, a trimmed space, a changed line ending) makes it fail, each time for the right reason.
   - _Requirements: 11.4, 11.5, Core 14.2, 16.3_
 
-- [ ] B3 Browser tests (Core 3.4)
+- [x] B3 Browser tests (Core 3.4) **Done 2026-12-04** (evidence in the Core `tasks.md`, task 3.4)
   - `tests/e2e/broadcast-1965.spec.mjs` with the ten checks in `design.md` section 5, and a second `webServer` entry in `playwright.config.mjs` that runs `npm run build` and `npm run serve`.
   - Done when: the new tests pass, deliberate runtime bugs are caught, and axe finds no serious or critical violation on the list, a record and the Data page at 360 px and 1280 px.
   - _Requirements: 11.x, 10.x, Core 9.5_

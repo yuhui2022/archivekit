@@ -9,29 +9,12 @@
 // 400 or more, or a request to anything but the site's own files.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { test as base, expect } from '@playwright/test';
 import { thirdArchive } from '../../shared/test/helpers/third-archive.mjs';
+import { test, expect, hash, activeElement, noSideScroll } from './helpers.mjs';
 
 const APP = '/archivekit/apps/third-archive/';
-const ORIGIN = 'http://127.0.0.1:4173/';
 const { independentRows: ROWS } = thirdArchive();
 const ID = { title: 0, city: 1, year: 2, note: 3, code: 4 };
-
-const test = base.extend({
-  page: async ({ page }, use) => {
-    const problems = [];
-    page.problems = problems;
-    page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text()}`); });
-    page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
-    page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()}`));
-    page.on('response', (r) => {
-      if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`);
-      if (!r.url().startsWith(ORIGIN)) problems.push(`outside request: ${r.url()}`);
-    });
-    await use(page);
-    expect(problems, 'console errors, page errors, failed or outside requests').toEqual([]);
-  },
-});
 
 // ---------------------------------------------------------------------------
 // What the data says (computed here, not read from the page)
@@ -65,16 +48,10 @@ const shownYear = (n) => (ROWS[n - 1][ID.year] === '' ? 'not listed' : ROWS[n - 
 const rows = (page) => page.locator('.results-table tbody tr');
 const rowLinks = (page) => page.locator('.results-table tbody tr td:first-child a');
 const count = (page) => page.locator('.result-count');
-const hash = (page) => page.evaluate(() => window.location.hash);
-const activeElement = (page) => page.evaluate(() => {
-  const el = document.activeElement;
-  return { tag: el.tagName, id: el.id, text: el.textContent.slice(0, 60), href: el.getAttribute('href'), cls: el.className };
-});
 async function recordNumbersShown(page) {
   const hrefs = await rowLinks(page).evaluateAll((links) => links.map((a) => a.getAttribute('href')));
   return hrefs.map((href) => Number(/^#\/r\/(\d+)/.exec(href)[1]));
 }
-const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 test.beforeEach(async ({ page }) => {
   await page.goto(APP);
