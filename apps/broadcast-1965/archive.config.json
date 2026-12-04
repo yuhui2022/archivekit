@@ -1,0 +1,28 @@
+{
+  "id": "broadcast-1965",
+  "title": "Broadcast 1965",
+  "description": "Chinese broadcast stations listed in FBIS Broadcasting Stations of the World, 1965.",
+  "source": {
+    "csv": "data.csv",
+    "originalFileName": "Broadcast1965_FBIS_569rows.csv",
+    "expectRows": 569,
+    "sha256": "e03ce14ae62eb059abdd9c2541aa9c65c7be99414ac67faae07384b500c47e74",
+    "citation": "Source: FBIS, Broadcasting Stations of the World 1965, Part I — data as of 1 March 1965. U.S. government publication, public domain."
+  },
+  "ui": { "searchPlaceholder": "Search city, station or ownership" },
+  "defaultSort": null,
+  "columns": [
+    { "header": "city",         "key": "city",         "label": "City",            "type": "category", "search": true,  "filter": "facet", "sort": true, "role": "subtitle" },
+    { "header": "station",      "key": "station",      "label": "Station",         "type": "text",     "search": true,  "filter": null,    "sort": true, "role": "title" },
+    { "header": "ownership",    "key": "ownership",    "label": "Ownership",       "type": "category", "search": true,  "filter": "facet", "sort": true, "role": "detail-only" },
+    { "header": "power_w",      "key": "power_w",      "label": "Power (W)",       "type": "number",   "search": false, "filter": "range", "sort": true, "role": "subtitle" },
+    { "header": "wavelength_m", "key": "wavelength_m", "label": "Wavelength (m)",  "type": "number",   "search": false, "filter": "range", "sort": true, "role": "detail-only" },
+    { "header": "freq_khz",     "key": "freq_khz",     "label": "Frequency (kHz)", "type": "number",   "search": false, "filter": "range", "sort": true, "role": "subtitle" }
+  ],
+  "qualityNotes": [
+    { "about": "station",   "text": "Exact duplicate rows are kept, not merged. A record with no station name is kept and its station is shown as not listed." },
+    { "about": "city",      "text": "A city value can contain a comma. It is one value, kept as written." },
+    { "about": "ownership", "text": "Some records have no ownership entry. They are kept. The Ownership filter has a (not listed) choice that finds them." },
+    { "about": "power_w",   "text": "Power is not listed for many stations. A record with no power value shows as not listed. It is not zero." }
+  ]
+}

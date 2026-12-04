@@ -2,7 +2,7 @@
 
 **Template spec:** `.kiro/specs/archivekit/` (Core). These tasks are the app's slice of Core tasks 3.2 to 3.5. They do not restate the Core. Requirements are in `requirements.md` and the design in `design.md`, both in this folder.
 
-Status: **DRAFT for owner approval** (Core task 3.1). None of the tasks below starts until the owner approves this spec.
+Status: **APPROVED** by the owner on 2026-12-04 (Core task 3.1). B1 is done. B2 to B4 wait for their turn.
 
 Rules for every task (from the Core list, unchanged):
 
@@ -14,7 +14,7 @@ Rules for every task (from the Core list, unchanged):
 
 ---
 
-- [ ] B1 Config (Core 3.2)
+- [x] B1 Config (Core 3.2) **Done 2026-12-04** (evidence in the Core `tasks.md`, task 3.2)
   - Write `apps/broadcast-1965/archive.config.json` exactly as in `design.md` section 2: six columns with the labels `City`, `Station`, `Ownership`, `Power (W)`, `Wavelength (m)`, `Frequency (kHz)`, the roles and filters there, `expectRows: 569`, the pinned `sha256`, the citation verbatim, and the four notes.
   - Done when: `npm run validate -- --app broadcast-1965` and `node shared/build/cli.mjs build --app broadcast-1965 --out <temp folder>` pass (`npm run build -- --app …` does not work: the script already has `--all`, and the CLI rejects both), the folder holds only the two allowed files, `npm test` passes, `lint:lang` passes, and the rendered Data page and record 516 match `design.md` section 3.
   - _Requirements: 11.1 to 11.3, 11.6, Core 1, 2.7, 2.8_

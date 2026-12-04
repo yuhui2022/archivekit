@@ -2,7 +2,7 @@
 
 **Template spec:** `.kiro/specs/archivekit/` (Core). This design does not restate it. It records the one file this app adds (`archive.config.json`), what the build and the Data page will produce from it, and the checks. Requirements are in `requirements.md` in this folder.
 
-Status: **DRAFT for owner approval** (Core task 3.1).
+Status: **APPROVED** by the owner on 2026-12-04 (Core task 3.1).
 
 ## 1. What the app folder holds
 

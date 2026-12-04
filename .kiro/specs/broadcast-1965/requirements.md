@@ -2,7 +2,7 @@
 
 **Template spec:** `.kiro/specs/archivekit/` (Core). This spec does not restate it. It cites Core requirement numbers and adds only the acceptance criteria of Core Requirement 11 and the test list for them. The design is in `design.md` and the tasks are in `tasks.md`, both in this folder.
 
-Status: **DRAFT for owner approval** (Core task 3.1). Nothing in `apps/broadcast-1965/` except `data.csv` may be written until the owner approves this spec (Core tasks 3.2 to 3.5 wait).
+Status: **APPROVED** by the owner on 2026-12-04 (Core task 3.1). `apps/broadcast-1965/archive.config.json` was written on the same day (Core task 3.2).
 
 The app is the first proof of the claim in Core section 1: **a new archive needs a CSV and one config file, and no change to shared code.** The folder `apps/broadcast-1965/` holds `data.csv`, `archive.config.json` and no other file. No shared code is forked or edited for this app. If the build shows that something is missing, the change is made in `shared/` with a Core test, recorded in the Core `tasks.md`, and approved by the owner first.
 
