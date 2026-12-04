@@ -211,9 +211,21 @@ All runtime files are plain browser ES modules. They import no package and no `n
     - `npm test`: 243 tests, 242 pass, 0 fail, 1 todo (`README.md`, task 5.6). `npm run lint:lang` and `npm run build` pass. Both `data.csv` git blob hashes still match the pinned values.
   - _Requirements: 2.2, 3.2_
 
-- [ ] 2.2 `query.mjs`: search, filters, facet counts
+- [x] 2.2 `query.mjs`: search, filters, facet counts
   - Fail-mask algorithm from design 6.3. Text terms AND-ed, no cross-column match, facet counts with the other filters applied, "(not listed)" facet value, range with and without `missing`.
   - Tests (`query.test.mjs`): each rule above, Chinese substring, case-insensitive Latin, 31-constraint limit message, results equal a naive brute-force implementation on the real Ming data (a property check, 200 random queries).
+  - Built behaviour where the spec was silent (pending owner approval):
+    - Files: `shared/runtime/query.mjs` (its only import is `CELL_SEPARATOR` from `store.mjs`) and `shared/test/query.test.mjs` (44 tests).
+    - API: `run(store, state)` returns `{ ids, total, facetCounts }`. `ids` is a `Uint32Array` of 0-based row positions in row order. `facetCounts` is a `Map` from column key to a `Uint32Array` indexed by the facet's value ID. `parseTerms(q)` is exported so the list view can highlight the same terms. Sorting is not here: task 2.4 adds it, and until then the order is row order.
+    - State read: `q`, `facets` (`{ key: Set | array }`) and `ranges` (`{ key: { min, max, missing } }`). Nothing else is read, so the page number and sort stay with `urlstate.mjs` and the views.
+    - Terms: split on white space, the ideographic space U+3000 and the cell separator `\u0001`, then lowercased. A pasted `\u0001` therefore becomes two terms and cannot make a term match across two columns. Quotes are ordinary characters until task 2.3.
+    - Range rule: a range with `min` or `max` excludes rows with no number. `missing: true` selects only rows with no number and then ignores `min` and `max`, which is what the "not listed only" box in 2.7 needs. `min` and `max` are inclusive. A bound that is not a finite number is ignored, and a range with no valid bound and no `missing` is no filter. `min` above `max` matches no row.
+    - Selections on a column that is not a facet or range filter, and unknown keys, are ignored. A selected facet value that is not in the dictionary matches no row. An empty selection is no filter. State keys are read with `Object.hasOwn`, so a column key such as `constructor` is safe.
+    - Filter limit: bit 0 of the row mask is the text constraint and filters take bits 1 to 31, so at most 31 facet and range filters can be active together. Only filters with a real selection count. A 32nd throws `QueryError` with the message "Too many filters are active (32). The limit is 31. Clear some filters and try again." The list view (2.7) shows `error.message`. Filters are numbered in config order, so the order of keys in the state does not change the result.
+    - Facet counts are computed for every facet column, selected or not. A row counts for a facet when it passes every constraint except that facet's own.
+    - Property check: the 200 random queries use a fixed seed (`20261203`), so every run is the same. The test-local Ming column list is by header position (no Chinese text in the test file) and is not an app config. The reference is plain loops over raw rows, with no search index, masks or IDs. It compares `ids`, `total` and every facet's counts for all five facets. Guards require that at least 120 queries find rows and at least 40 use a facet, 40 a range and 120 text, so the check cannot pass on empty results. Two deliberate bugs (an exclusive lower bound, and counting a facet against its own selection) made 6 and 4 tests fail, then were reverted.
+    - Speed, as an early reading only: on 10,021 rows in Node, `run` takes under 1 ms per query (median of 20) and `buildStore` about 19 ms. This is not the end-to-end browser measure that task 5.2 requires.
+    - `npm test`: 287 tests, 286 pass, 0 fail, 1 todo (`README.md`, task 5.6). `lint:lang` and `build` pass. Both `data.csv` git blob hashes still match the pinned values.
   - _Requirements: 3.1 to 3.5, 4.1 to 4.5, 14.1_
 
 - [ ] 2.3 **[CUT-2]** Quoted-phrase search
