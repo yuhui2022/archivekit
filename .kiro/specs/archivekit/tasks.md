@@ -402,11 +402,18 @@ All runtime files are plain browser ES modules. They import no package and no `n
     - For 4.x and 3.x: an app's `theme.css` may set only custom properties (design 6.6). Pick colours that pass the pairs in `css.test.mjs`. The same test does not read `theme.css`, so 5.4's axe run is the check for a theme.
   - _Requirements: 9.1 to 9.4_
 
-- [ ] 2.11 **[CUT-1]** `export.mjs`
+- [x] 2.11 **[CUT-1] CUT on 2026-12-04, not built.** `export.mjs`
   - CSV text from the filtered ids in current order, original headers and all columns, RFC 4180 quoting, CRLF, UTF-8 BOM. Download button on the list view.
   - Tests (`export.test.mjs`): quoting, BOM, CRLF, round trip through the independent reader.
   - If cut: remove Requirement 7 from the demo script and README, and record the cut in `requirements.md` section 4.
-  - _Requirements: 7.1, 7.2_
+  - **Cut (owner decision, 2026-12-04).** The feature freeze (4 Dec, 10:00 Beijing) has passed, time is short, and export is not on the critical path to two live apps. This is the first item in the cut order, as planned. The box is ticked because the cut is recorded, not because anything was built.
+  - What this changes:
+    - No `shared/runtime/export.mjs`, no `shared/test/export.test.mjs`, no download button on the list view. Nothing in the repository refers to them except the notes in the specs.
+    - `requirements.md`: Requirement 7 is marked cut, and section 4 has decision 9. `design.md`: the module table, section 6.7 and the test table say "cut".
+    - The README (5.6) must not describe export, and lists "no CSV export of the filtered results" under known limits. The demo script (6.1) never included it.
+    - The "Download the original CSV" link in the footer and on the Data page is Requirement 2.6, not Requirement 7, and stays.
+    - Code that was written with export in mind stays as it is. `effectiveSort` in `sort.mjs` and the independent RFC 4180 reader in `shared/test/helpers/rfc4180.mjs` are used by other code and tests.
+  - _Requirements: 7.1, 7.2 (both cut)_
 
 - [ ] 2.12 Playwright setup and runtime smoke test on the fixture archive
   - `playwright.config.mjs` (Chromium only, `webServer` runs `npm run serve`). Install Chromium.
@@ -529,6 +536,7 @@ All runtime files are plain browser ES modules. They import no package and no `n
 
 - [ ] 5.6 README
   - Purpose, Skeleton Crew framing, live links (lowercase URLs), the one build command `npm run build` and a note that a template user needs Node 22 to run it but nobody needs Node to view or host the output, "Make your own archive", line-count table, test and latency results, known limits (simplified characters do not match traditional text, no variant folding).
+  - **Carried from 2.11 (cut):** do not describe a CSV export of results anywhere in the README. Under known limits, say that the filtered results cannot be downloaded, and that the original CSV can be (Requirement 2.6).
   - **Licence section** with the three statements separately, using the exact wording in design 10.2. It must not contain "MIT covers everything" or "no licence is claimed for either dataset".
   - Both citation strings verbatim.
   - "How Kiro was used": links to every spec, steering file and hook, and what each did, written from what actually happened in this project. Build it with the `readme-kiro-evidence` hook, then edit by hand.
@@ -584,7 +592,7 @@ All runtime files are plain browser ES modules. They import no package and no `n
 | 4 Filters | 2.2, 2.7 |
 | 5 List and record | 2.4, 2.7, 2.8 |
 | 6 URL state | 2.5, 2.12 |
-| 7 Export | 2.11 (CUT-1) |
+| 7 Export | 2.11 (CUT-1, cut on 2026-12-04, not built) |
 | 8 Deployment | 1.4, 1.6, 1.7, 1.8, 5.3 |
 | 9 Accessibility | 2.6, 2.10, 5.4 |
 | 10 Data page and licence | 2.9, 5.6 |

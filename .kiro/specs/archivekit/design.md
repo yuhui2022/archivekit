@@ -70,7 +70,7 @@ ArchiveKit/
 ├─ shared/                              ← the template (Core)
 │  ├─ build/    cli.mjs config.mjs csv.mjs report.mjs emit.mjs serve.mjs lint-lang.mjs
 │  ├─ runtime/  index.html app.mjs store.mjs query.mjs urlstate.mjs dom.mjs
-│  │            export.mjs archive.css  views/{list,record,data}.mjs
+│  │            (export.mjs cut) archive.css  views/{list,record,data}.mjs
 │  └─ test/     *.test.mjs  fixtures/{small.csv, third-archive/…}
 ├─ tests/
 │  ├─ integrity/  integrity.test.mjs  broadcast-1965.expected.json  ming-print-index.expected.json
@@ -202,7 +202,7 @@ Determinism (Requirement 2.5): no timestamps, no absolute paths, object keys wri
 | `views/list.mjs` | Search box, filter panel, results table, pager | no |
 | `views/record.mjs` | Record detail, citation, "Back to results" | no |
 | `views/data.mjs` | Data and sources page from `meta.json` | no |
-| `export.mjs` | Build CSV text from `ids` (RFC 4180 quoting, CRLF, UTF-8 BOM prefix) and trigger download | yes (text building) |
+| `export.mjs` **(cut, not built)** | Build CSV text from `ids` (RFC 4180 quoting, CRLF, UTF-8 BOM prefix) and trigger download | yes (text building) |
 | `app.mjs` | Router, load, error display, focus management | no |
 
 ### 6.2 State and URL (Requirement 6)
@@ -260,7 +260,9 @@ Values are ordered by global frequency, computed once at load, so the list does 
 - CSS custom properties hold all colours. Both apps' accent colours are chosen to be at least 4.5:1 on their background. `theme.css` can override the variables only.
 - Footer on every view: the citation (verbatim), a link to the Data page, a link to the original CSV, and a link back to the landing page.
 
-### 6.7 Export (Requirement 7)
+### 6.7 Export (Requirement 7) **CUT on 2026-12-04, not built**
+
+Kept for the record. The owner cut Requirement 7 after the feature freeze (requirements.md section 4, decision 9; task 2.11). There is no `export.mjs`, no export test and no download button. The design was:
 
 `ids` in current order → header row from `meta.headers` (original CSV headers) → rows from `records.json` → quote a cell if it contains `"`, `,`, CR or LF → CRLF line ends → prepend `\uFEFF`. Test: parse the export with `csv-parse` and compare to the matching source rows.
 
@@ -299,7 +301,7 @@ Landing page: the hand-written root `index.html` copied into `dist/`. It links t
 | 4.x | `query.test.mjs`: counts with other filters applied, missing choice, range with and without missing, 50-value cap with find box | unit |
 | 5.2 | `sort.test.mjs`: numeric order, missing last both ways, stable ties | unit |
 | 5.3 to 5.6, 6.x | `urlstate.test.mjs`: round trip, Chinese values, bad input dropped. `record.spec.mjs`: record URL, citation shown | unit + e2e |
-| 7.x | `export.test.mjs`: quoting, BOM, CRLF, round trip | unit |
+| 7.x | `export.test.mjs`: quoting, BOM, CRLF, round trip (cut, not built) | unit |
 | 8.2 | `subpath.spec.mjs`: serve `dist/` under `/archivekit/`, both apps load | e2e |
 | 8.7 | `repo-rules.test.mjs`: runtime files import no package and no `node:` module. `dist/` has no `node_modules`, `package.json` or `csv-parse` | unit |
 | 8.8 | `static-only.spec.mjs`: serve `dist/` with Python `http.server`, then search and filter in both apps | e2e |

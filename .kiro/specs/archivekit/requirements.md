@@ -140,7 +140,9 @@ Priority: **M** = must have for submission, **S** = should have.
 2. WHEN a visitor opens such a URL, THE archive SHALL restore the same view.
 3. THE URL scheme SHALL work on GitHub Pages without server-side rewrites.
 
-### Requirement 7: Export (S)
+### Requirement 7: Export (S) **CUT on 2026-12-04, not built**
+
+**Cut:** the feature freeze passed and time is short, so the owner cut this requirement, as the cut order in `tasks.md` and `design.md` allows (decision 9 in section 4). It stays below for the record. The archive offers no export of filtered results. The original CSV is still offered for download (Requirement 2.6).
 
 **User story:** As a researcher, I want to download what I filtered, so that I can analyse it elsewhere.
 
@@ -320,3 +322,4 @@ Priority: **M** = must have for submission, **S** = should have.
 6. **Repository** is the existing `yuhui2022/archivekit` (lowercase), created 30 Nov 2026. It already holds a prototype (a `shared/archivekit.js` template, per-app `config.json`, a spec at `.kiro/specs/archivekit-template/`, three steering files and one hook). The new layout is committed on top as a normal commit. No force-push and no new repository (15.1). The prototype's spec, steering, hook and `docs/kiro-usage.md` are kept in git history and replaced in the working tree by the new ones; the replacement is listed in task 0.4 for the owner to confirm.
 7. **Performance: search under 1 second, target 200 ms.** This is the owner's under-1-second search requirement from the original brief. It matches Req 9 of the prototype spec on GitHub, and it is not Requirement 8 here (8 is deployment). It is criterion 3.7 in this spec. Under 1 second is the hard gate. 200 ms is the target only. Other documents refer to it by this name, so a change in numbering cannot confuse it.
 8. **Line endings.** This machine has `core.autocrlf=true`, which would rewrite CRLF to LF in the CSVs on commit. Requirement 14.5 prevents that.
+9. **Requirement 7 (export) is cut**, by the owner, on 4 Dec 2026, after the feature freeze (10:00 Beijing). Reason: time, and export is not on the critical path to two live apps. It was the first item in the cut order. Task 2.11 is closed as cut. The README does not describe export and lists it under known limits, and the demo script does not show it. Requirement 2.6 (download of the original CSV) is a different requirement and stays. The phrase search (3.9) is not cut.
