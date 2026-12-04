@@ -709,7 +709,10 @@ function findLandingPageProblems(html, allowedLinks = LANDING_PAGE_ALLOWED_LINKS
       if (!tag.attrs.has(name)) continue;
       const value = tag.attrs.get(name).trim();
       if (/^[a-z][a-z0-9+.-]*:/i.test(value) || value.startsWith('//')) {
-        const allowed = tag.name === 'a' && name === 'href' && allowedLinks.includes(value);
+        const isLink = tag.name === 'a' && name === 'href' && allowedLinks.includes(value);
+        // The empty icon `data:,` stops the browser from asking for /favicon.ico. Same rule as the app shell.
+        const isEmptyIcon = tag.name === 'link' && name === 'href' && value === 'data:,' && /(^|\s)icon(\s|$)/i.test(tag.attrs.get('rel') ?? '');
+        const allowed = isLink || isEmptyIcon;
         if (!allowed) problems.push(`${where}: external reference ${name}="${value}"`);
       } else if (value.startsWith('/')) {
         problems.push(`${where}: absolute path ${name}="${value}" breaks sub-path hosting`);
@@ -732,6 +735,10 @@ function findLandingPageBasicsProblems(html) {
   }
   if (!tags.some((t) => t.name === 'meta' && t.attrs.get('name') === 'viewport')) problems.push('missing viewport meta');
   if (!/<title>\s*\S[^<]*<\/title>/i.test(html)) problems.push('missing or empty <title>');
+  // Without an icon link the browser requests /favicon.ico from the site root and gets a 404.
+  if (!tags.some((t) => t.name === 'link' && /(^|\s)icon(\s|$)/i.test(t.attrs.get('rel') ?? '') && t.attrs.get('href') === 'data:,')) {
+    problems.push('missing <link rel="icon" href="data:,">');
+  }
   if (tags.filter((t) => t.name === 'main').length !== 1) problems.push('needs exactly one <main>');
   if (tags.filter((t) => t.name === 'h1').length !== 1) problems.push('needs exactly one <h1>');
   if (/[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/.test(html)) problems.push('contains CJK characters (English only)');
@@ -794,13 +801,24 @@ test('self-check: findLandingPageProblems', () => {
   assert.equal(bad('<a href="https://example.com/">x</a>') >= 1, true);
   assert.equal(bad('<p>See https://example.com/ here</p>'), 1);
   assert.equal(bad('<!-- <script>1</script> --><p>ok</p>'), 0);
+  // Only the empty icon may be a non-http reference in a <link>.
+  assert.equal(bad('<link rel="icon" href="data:,">'), 0);
+  assert.equal(bad('<link rel="shortcut icon" href="data:,">'), 0);
+  assert.equal(bad('<link rel="icon" href="data:image/png;base64,AAAA">'), 1);
+  assert.equal(bad('<link rel="stylesheet" href="data:,">'), 1);
+  assert.equal(bad('<link rel="icon" href="/favicon.ico">'), 1);
+  assert.equal(bad('<link rel="icon" href="https://example.com/i.ico">') >= 1, true);
+  assert.equal(bad('<a href="data:,">x</a>'), 1);
 });
 
 test('self-check: findLandingPageBasicsProblems', () => {
   const good =
     '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">' +
-    '<title>T</title></head><body><main><h1>H</h1></main></body></html>';
+    '<link rel="icon" href="data:,"><title>T</title></head><body><main><h1>H</h1></main></body></html>';
   assert.deepEqual(findLandingPageBasicsProblems(good), []);
+  assert.equal(findLandingPageBasicsProblems(good.replace('<link rel="icon" href="data:,">', '')).length, 1);
+  assert.equal(findLandingPageBasicsProblems(good.replace('href="data:,"', 'href="icon.ico"')).length, 1);
+  assert.equal(findLandingPageBasicsProblems(good.replace('rel="icon"', 'rel="stylesheet"')).length, 1);
   assert.equal(findLandingPageBasicsProblems(good.replace(' lang="en"', '')).length, 1);
   assert.equal(findLandingPageBasicsProblems(good.replace('<meta charset="utf-8">', '')).length, 1);
   assert.equal(findLandingPageBasicsProblems(good.replace(/<meta name="viewport"[^>]*>/, '')).length, 1);
