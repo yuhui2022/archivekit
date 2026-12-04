@@ -12,6 +12,9 @@
 
 export const DEFAULT_PAGE_SIZE = 50;
 export const DEFAULT_LANG = 'en';
+// Folder of the data files, relative to the app page. The footer and the Data page build the
+// link to the original CSV from it: `data/<id>.csv`.
+export const DATA_FOLDER = 'data/';
 export const RECORDS_FILE = 'records.json';
 export const META_FILE = 'meta.json';
 export const RECORDS_VERSION = 1;
@@ -215,7 +218,7 @@ async function fetchJson(fetchImpl, base, file) {
  * @param {string} base  Folder of the two files, with a trailing slash. Relative, for example "data/".
  * @param {(url: string) => Promise<Response>} [fetchImpl]  Defaults to the global `fetch`.
  */
-export async function loadStore(base = 'data/', fetchImpl = globalThis.fetch) {
+export async function loadStore(base = DATA_FOLDER, fetchImpl = globalThis.fetch) {
   const folder = base === '' || base.endsWith('/') ? base : `${base}/`;
   const [records, meta] = await Promise.all([
     fetchJson(fetchImpl, folder, RECORDS_FILE),

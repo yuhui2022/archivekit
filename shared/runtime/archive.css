@@ -21,7 +21,8 @@
 .facet-value,
 .gloss,
 .record-value,
-.record-view h2 {
+.record-view h2,
+.data-view {
   overflow-wrap: anywhere;
 }
 

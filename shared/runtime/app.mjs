@@ -31,7 +31,7 @@
 //   cameFromRecord                 the record number the visitor just left, when this is the
 //                                  list view they came back to, else null.
 
-import { loadStore } from './store.mjs';
+import { loadStore, DATA_FOLDER } from './store.mjs';
 import { parse, serialize, schemaFrom } from './urlstate.mjs';
 import { makeH, clear } from './dom.mjs';
 import * as listView from './views/list.mjs';
@@ -39,7 +39,7 @@ import * as recordView from './views/record.mjs';
 import * as dataView from './views/data.mjs';
 
 export const VIEWS = { list: listView, record: recordView, data: dataView };
-export const DATA_FOLDER = 'data/';
+export { DATA_FOLDER };
 const LANDING_PAGE = '../../';
 
 // ---------------------------------------------------------------------------
