@@ -443,6 +443,7 @@ All runtime files are plain browser ES modules. They import no package and no `n
 - [ ] 3.1 **[OWNER]** Write and approve the app spec `.kiro/specs/broadcast-1965/`
   - Create `requirements.md`, `design.md`, `tasks.md`, short. The first lines name `.kiro/specs/archivekit/` as the template spec. Requirements cite Core requirement numbers and add only Requirement 11's acceptance criteria and its test list. No shared code is forked.
   - Wait for your approval before 3.2.
+  - **Draft written 2026-12-04, waiting for owner approval.** Files: `.kiro/specs/broadcast-1965/requirements.md`, `design.md`, `tasks.md` (commit `9e6c8a8`). The box stays unticked until the owner approves. The drafted config was built from the real CSV in a temporary folder outside the repository to check it (569 rows, hash matched, `validate` and `build` passed), and the Data page and record 516 were rendered from that build. Nothing under `apps/` or `shared/` was changed. One correction to this list: `npm run build -- --app broadcast-1965` (task 3.2, "Done when") fails because the `build` script already passes `--all`. Use `node shared/build/cli.mjs build --app broadcast-1965`.
   - _Requirements: 16.1, 11.x_
 
 - [ ] 3.2 App config
