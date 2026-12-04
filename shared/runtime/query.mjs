@@ -1,10 +1,12 @@
 // Query engine (design section 6.3, requirements 3.1 to 3.5 and 4.1 to 4.5).
 //
-// Browser code. Its only import is one constant from store.mjs. `run` is pure: it reads the store that
-// store.mjs built and a state object, and returns the matching rows and the
-// facet counts. It never changes the store or the state.
+// Browser code. It imports only store.mjs and sort.mjs, both relative. `run`
+// is pure: it reads the store that store.mjs built and a state object, and
+// returns the matching rows and the facet counts. It never changes the store
+// or the state.
 //
-// Sorting is a separate task (2.4). Until it lands, the result is in row order.
+// The result is ordered by sort.mjs: the visitor's sort, else the config's
+// default sort, else CSV order.
 //
 // State fields read here (design 6.2). Missing fields mean "no constraint":
 //   q       string. Space-separated terms and "quoted phrases", all of which must
@@ -16,15 +18,19 @@
 //           number never passes a range that sets min or max.
 //           `missing: true` selects only the rows with no number, and then min and max
 //           are ignored (the "not listed only" box).
+//   sort    { key, dir } with dir "asc" or "desc". Used when it names a sortable column.
 //
 // Result:
-//   ids          Uint32Array of 0-based row positions, in row order.
+//   ids          Uint32Array of 0-based row positions, in the order of `sort`.
 //   total        ids.length.
+//   sort         The sort that was applied: { key, dir }, or null for CSV order.
+//                It is the visitor's sort, else the config's default sort.
 //   facetCounts  Map<column key, Uint32Array>. Index = value ID in store.facets.get(key).
 //                Each count is taken with every other active constraint applied,
 //                and the facet's own selection left out (requirement 4.4).
 
 import { CELL_SEPARATOR } from './store.mjs';
+import { effectiveSort, sortIds } from './sort.mjs';
 
 // Bit 0 of the row mask is the text constraint. Bits 1 to 31 are filters.
 export const MAX_FILTERS = 31;
@@ -113,7 +119,8 @@ function activeFilters(store, state) {
  *
  * @param {ReturnType<import('./store.mjs').buildStore>} store
  * @param {object} state  See the top of this file. Only q, facets and ranges are read.
- * @returns {{ ids: Uint32Array, total: number, facetCounts: Map<string, Uint32Array> }}
+ * @returns {{ ids: Uint32Array, total: number, sort: { key: string, dir: string } | null,
+ *             facetCounts: Map<string, Uint32Array> }}
  * @throws {QueryError} when more than MAX_FILTERS facet and range filters are active.
  */
 export function run(store, state = {}) {
@@ -183,5 +190,5 @@ export function run(store, state = {}) {
     facetCounts.set(key, counts);
   }
 
-  return { ids, total, facetCounts };
+  return { ids: sortIds(store, ids, state.sort), total, sort: effectiveSort(store, state.sort), facetCounts };
 }

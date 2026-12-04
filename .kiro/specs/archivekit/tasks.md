@@ -244,9 +244,18 @@ All runtime files are plain browser ES modules. They import no package and no `n
     - Open for 2.7 and the Ming help text (4.x): the Data and help wording should say that a phrase is an exact substring, with inner spaces as typed.
   - _Requirements: 3.9_
 
-- [ ] 2.4 Sorting
+- [x] 2.4 Sorting
   - Numeric and code-unit text comparison, missing last in both directions, ties by row number.
   - Tests (`sort.test.mjs`): ascending and descending, missing placement, stability, number columns are numeric (`9` before `10`).
+  - Built behaviour where the spec was silent (pending owner approval):
+    - Files: `shared/runtime/sort.mjs` (no imports), `shared/test/sort.test.mjs` (29 tests), and `shared/test/helpers/ming.mjs`. The helper holds the test-local Ming column list and the seeded generator that `query.test.mjs` had inline in 2.2. Both test files now import them. The helper is not an app config, and the 55 query tests still pass unchanged.
+    - API: `sortIds(store, ids, sort)` returns a new `Uint32Array` and leaves the input alone. `effectiveSort(store, sort)` returns the sort that applies. `run` in `query.mjs` now returns `ids` in that order and adds `sort` to its result (`{ key, dir }` or `null`), so the list view can set `aria-sort` and `export.mjs` gets the same order. A sort is `{ key, dir }`.
+    - Rules: numbers by value. Text and category columns by plain UTF-16 code-unit order, never the locale, so `B` comes before `a`, and a character beyond U+FFFF (code units `D840 DC00`) comes before U+FF21. Missing values last in both directions: no number for a number column, an empty cell for a text column. A cell with only a space is a value, not missing. Ties keep CSV order in both directions, and numbers that are equal tie (`42` and `0042`).
+    - Default: when the visitor has not chosen a sort, or names a column that is unknown or has `sort: false`, `run` uses the config's `defaultSort` ascending. When that is `null`, unknown or not sortable, the order is CSV order. Any `dir` other than `"desc"` means ascending. The config holds only a column key for `defaultSort`, so a default is always ascending. Tell me if the Ming default (Title in Pinyin) should ever be descending.
+    - Method: one key per row. Number columns use the store's number array. Text columns use the rank of the value among the distinct non-empty values in code-unit order. Missing is `NaN`. The keys are cached per store in a `WeakMap`, which is safe because a store never changes after it is built.
+    - Tests: hand-written expected orders for the fixture `year`, `title` and `city` columns, both directions. Then, on the real Ming data, all 11 columns in both directions over all 10,021 rows, 40 seeded random subsets and sorts, and the two Ming rows with no page (they sort last), all equal to a plain reference that sorts the cell values themselves. Four deliberate bugs failed 9, 8, 6 and 6 tests (missing first in descending, reversed ties in descending, locale order, numbers sorted as text) and were reverted.
+    - Speed, early reading in Node only: sorting all 10,021 Ming rows takes 1.5 to 7.6 ms on the first call (it builds the keys) and about 1 ms afterwards. Not the browser measure of task 5.2.
+    - `npm test`: 327 tests, 326 pass, 0 fail, 1 todo (`README.md`, task 5.6). `lint:lang` and `build` pass. Both `data.csv` git blob hashes still match the pinned values.
   - _Requirements: 5.2_
 
 - [ ] 2.5 `urlstate.mjs`
@@ -262,6 +271,7 @@ All runtime files are plain browser ES modules. They import no package and no `n
 
 - [ ] 2.7 `views/list.mjs`: search, filters, results, pager
   - Search box with 50 ms debounce and highlighting, facet fieldsets with the 50-value cap and a find box, range inputs with a "not listed only" checkbox, clear-all control, empty state showing active filters, `role="status"` result count, sortable table headers with `aria-sort`, 50-row pager. Long values wrap (`overflow-wrap: anywhere`).
+  - **Carried from 2.3 (owner-approved):** the search box help text says that a quoted phrase is an exact substring and that its inner spaces are used as typed (so `"pi tan"` does not match `pi  tan`, and it can match inside `pi tang`). It also shows the error from `QueryError` (more than 31 active filters) as plain text.
   - _Requirements: 3.1, 3.6, 4.1 to 4.8, 5.1, 5.2, 5.4, 9.1_
 
 - [ ] 2.8 `views/record.mjs`
@@ -335,6 +345,7 @@ All runtime files are plain browser ES modules. They import no package and no `n
 - [ ] 4.2 App config
   - `apps/ming-print-index/archive.config.json`: 11 columns with the exact labels from requirement 12.1, `header` values in Chinese, `lang: zh-Hant` on Chinese text columns, `expectAscii` on `书名拼音`, searchable title, pinyin, county, printer, facets for Pinyin Initial, Source Section, Source, County, Printer, glosses for the two Source values, `qualityNotes` containing the "error in the source index, not in the CSV" statement for the pinyin column, `expectRows: 10021`, `sha256` pinned, citation string verbatim, default sort by Title in Pinyin.
   - Changes the app needs that the template lacks (for example `ui.helpText` for the traditional-character note) go into `shared/` with a Core test. The Broadcast app is then re-verified (task 4.6).
+  - **Carried from 2.3 (owner-approved):** the Ming help text covers quoted-phrase search (requirement 3.9). It says that `"pi tan"` is an exact substring with its inner spaces as typed, and that it can match inside `pi tang`. The general sentence is in the list view (2.7). The Ming text gives the pinyin example.
   - _Requirements: 12.1 to 12.6, 12.9_
 
 - [ ] 4.3 Integrity expectations and test for Ming

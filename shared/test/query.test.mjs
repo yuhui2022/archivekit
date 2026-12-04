@@ -1,11 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { buildStore, CELL_SEPARATOR } from '../runtime/store.mjs';
 import { run, parseTerms, QueryError, MAX_FILTERS } from '../runtime/query.mjs';
 import { thirdArchive } from './helpers/third-archive.mjs';
-import { readRfc4180 } from './helpers/rfc4180.mjs';
+import { ming, mulberry32 } from './helpers/ming.mjs';
 
 const fixtureStore = () => {
   const { records, meta } = thirdArchive();
@@ -475,39 +473,6 @@ test('run: filters with an empty selection do not count towards the limit', () =
 
 // ---- property check against the real Ming data ----
 
-const MING_CSV = fileURLToPath(new URL('../../apps/ming-print-index/data.csv', import.meta.url));
-
-// A column list written for this test. The real Ming config belongs to task 4.2.
-// Columns are taken by position, so this file holds no Chinese header text.
-const MING_COLUMNS = [
-  [0, 'initial', 'category', 'facet', false],
-  [1, 'title', 'text', null, true],
-  [2, 'pinyin', 'text', null, true],
-  [3, 'section', 'category', 'facet', true],
-  [4, 'page_zh', 'text', null, false],
-  [5, 'page', 'number', 'range', false],
-  [6, 'source', 'category', 'facet', false],
-  [7, 'county', 'category', 'facet', true],
-  [8, 'printer', 'category', 'facet', true],
-  [9, 'row_no', 'number', 'range', false],
-  [10, 'note', 'text', null, true],
-];
-
-let mingCache = null;
-function ming() {
-  if (mingCache) return mingCache;
-  const [headers, ...rows] = readRfc4180(readFileSync(MING_CSV, 'utf8'));
-  const columns = MING_COLUMNS.map(([at, key, type, filter, search]) => ({
-    at, key, header: headers[at], type, filter, search,
-  }));
-  const store = buildStore(
-    { v: 1, headers, rows },
-    { config: { columns: columns.map(({ at, ...col }) => col) }, report: {} },
-  );
-  mingCache = { store, rows, columns };
-  return mingCache;
-}
-
 // The reference: plain loops over the raw rows, with no haystack, no masks and no IDs.
 function brute({ rows, columns }, state) {
   // `state.terms` hands the reference its terms directly, so phrase tests do not depend on parseTerms.
@@ -552,18 +517,6 @@ function brute({ rows, columns }, state) {
     counts.set(c.key, tally);
   }
   return { ids: out, counts };
-}
-
-// A small seeded generator, so the 200 queries are the same on every run.
-function mulberry32(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 function randomState({ rows, columns }, rand) {
