@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Check data integrity when a CSV, config or expectation file is saved",
+      "trigger": "PostFileSave",
+      "description": "Feedback only. When a data.csv, an archive.config.json or a tests/integrity/*.expected.json file is saved, run npm run test:integrity. It re-reads each pinned CSV with an independent RFC 4180 reader, compares the build output cell by cell, and checks the known quirks. For this trigger the documentation lists no effect for an exit code, so the blocking check is the same test inside npm test, which tests-gate-on-stop runs.",
+      "matcher": "(data\\.csv|archive\\.config\\.json|\\.expected\\.json)$",
+      "action": {
+        "type": "command",
+        "command": "npm run test:integrity",
+        "timeout": 60
+      }
+    }
+  ]
+}

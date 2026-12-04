@@ -17,7 +17,7 @@
     "build": "node shared/build/cli.mjs build --all --out dist",
     "serve": "node shared/build/serve.mjs --base /archivekit",
     "test": "node --test \"shared/**/*.test.mjs\" \"tests/**/*.test.mjs\"",
-    "test:integrity": "node -e \"console.error('not implemented yet: test:integrity (task 3.3)');process.exit(1)\"",
+    "test:integrity": "node --test \"tests/integrity/*.test.mjs\"",
     "test:e2e": "playwright test",
     "lint:lang": "node shared/build/lint-lang.mjs",
     "gate": "node shared/build/gate.mjs",

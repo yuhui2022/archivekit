@@ -1,0 +1,12 @@
+{
+  "id": "broadcast-1965",
+  "sha256": "e03ce14ae62eb059abdd9c2541aa9c65c7be99414ac67faae07384b500c47e74",
+  "gitBlob": "8bed174f40c537d70e8f95fb68eb56b2ec8eea7f",
+  "rows": 569,
+  "columns": ["city", "station", "ownership", "power_w", "wavelength_m", "freq_khz"],
+  "missing": { "power_w": 273, "ownership": 11, "station": 1, "city": 0, "wavelength_m": 0, "freq_khz": 0 },
+  "duplicates": [[182, 183]],
+  "emptyStationRows": [{ "row": 516, "city": "TIENTSIN", "freq_khz": "920" }],
+  "commaInCity": { "count": 4, "value": "LHASA, TIBET" },
+  "ownershipValues": 4
+}

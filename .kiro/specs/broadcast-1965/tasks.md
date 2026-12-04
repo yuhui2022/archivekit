@@ -19,7 +19,7 @@ Rules for every task (from the Core list, unchanged):
   - Done when: `npm run validate -- --app broadcast-1965` and `node shared/build/cli.mjs build --app broadcast-1965 --out <temp folder>` pass (`npm run build -- --app …` does not work: the script already has `--all`, and the CLI rejects both), the folder holds only the two allowed files, `npm test` passes, `lint:lang` passes, and the rendered Data page and record 516 match `design.md` section 3.
   - _Requirements: 11.1 to 11.3, 11.6, Core 1, 2.7, 2.8_
 
-- [ ] B2 Integrity expectations and test (Core 3.3)
+- [x] B2 Integrity expectations and test (Core 3.3) **Done 2026-12-04** (evidence in the Core `tasks.md`, task 3.3)
   - `tests/integrity/broadcast-1965.expected.json` as in `design.md` section 4, and `tests/integrity/integrity.test.mjs` (shared with the Ming app in task 4.3, so write it for a list of apps).
   - Create the hook `integrity-on-data-change` with the Kiro hook tool (`PostFileSave`, runs `npm run test:integrity`), and replace the "not implemented yet" script. The blocking check is the same test inside `npm test`.
   - Done when: the test passes, and a deliberate change to a copy of the CSV (one cell, one dropped row, a trimmed space, a changed line ending) makes it fail, each time for the right reason.
