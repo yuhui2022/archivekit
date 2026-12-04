@@ -336,7 +336,7 @@ The rule is: **Chinese and all other data values stay unchanged, and a test chec
 2. The test re-reads `data.csv` with its own 30-line RFC 4180 reader (not `csv-parse`), builds `records.json` with the real build, and asserts equal row count and equal cells, row by row. Two independent parsers agreeing removes the risk of a shared parser bug.
 3. The quirks in requirements section 1.2 are asserted from `<id>.expected.json`:
    - Broadcast: 569 rows; 273 empty `power_w`; rows 182 and 183 identical; row 516 has an empty `station`; exactly 4 `city` cells that contain a comma.
-   - Ming: 10,021 rows; the 5 adjacent duplicate pairs; 45 rows with non-ASCII pinyin; exactly 40 `刻书者` cells that contain a bare LF (and no CR) inside the cell, in both `records.json` and the exported CSV; data row 1872 has title `高季迪賦姑蘇雜咏一卷` and a pinyin value of exactly 665 characters (the test pins its SHA-256, so any truncation fails).
+   - Ming: 10,021 rows; the 5 adjacent duplicate pairs; 45 rows with non-ASCII pinyin; exactly 40 `刻书者` cells that contain a bare LF (and no CR) inside the cell, in both `records.json` and the exported CSV (export was cut, so in `records.json` and the served CSV); exactly 720 `县名` cells equal to the two ASCII apostrophes `''`; data row 1872 has title `高季迪賦姑蘇雜咏一卷` and a pinyin value of exactly 665 characters (the test pins its SHA-256, so any truncation fails).
 4. The served copy `dist/apps/<id>/data/<id>.csv` is byte-identical to `data.csv`.
 
 ## 9. Language policy check (Requirement 15.5)

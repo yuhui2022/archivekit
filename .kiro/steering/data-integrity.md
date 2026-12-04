@@ -34,7 +34,7 @@ Row numbers are data rows, 1-based, header not counted.
 
 **Broadcast 1965** (569 rows): `power_w` is empty in 273 rows. Rows 182 and 183 are an exact duplicate (`PEKING`, `RADIO PEKING/CHUNGYANG J.K.T.`, 3500 kHz). Row 516 has no station name (`TIENTSIN`, 920 kHz). 4 `city` cells contain a comma.
 
-**Ming Print Index** (10,021 rows): 5 exact duplicate pairs, all adjacent: rows 2196/2197, 6622/6623, 8334/8335, 9240/9241, 9573/9574. 45 rows have non-ASCII characters in the pinyin field. Row 1872, the title `高季迪賦姑蘇雜咏一卷`, has a 665-character pinyin value. This is an error in the source index, not in the CSV file. Display it as it is. 40 `刻书者` cells contain a bare LF inside the cell. They stay as they are.
+**Ming Print Index** (10,021 rows): 5 exact duplicate pairs, all adjacent: rows 2196/2197, 6622/6623, 8334/8335, 9240/9241, 9573/9574. 45 rows have non-ASCII characters in the pinyin field. Row 1872, the title `高季迪賦姑蘇雜咏一卷`, has a 665-character pinyin value. This is an error in the source index, not in the CSV file. Display it as it is. 40 `刻书者` cells contain a bare LF inside the cell. They stay as they are. 720 `县名` cells hold two ASCII apostrophes (`''`, `U+0027 U+0027`) and not a county name (added by the owner on 4 Dec 2026). They stay as they are, and the County filter lists `''` as a choice of its own.
 
 ## Tests that enforce this
 

@@ -21,13 +21,13 @@ Rules for every task (from the Core list, unchanged):
   - Done when: `npm test` passes, `lint:lang` passes, the 33 Broadcast browser tests and the 14 fixture tests pass unchanged, and the Broadcast `meta.json` is byte-for-byte what it was (compare a build before and after). `npm run verify:apps` does not exist until M5, so this check is run by hand.
   - _Requirements: Core 3.9 and section 3 (out of scope), 12.x_
 
-- [ ] M1 Config (Core 4.2)
+- [x] M1 Config (Core 4.2) **Done 2026-12-04** (evidence in the Core `tasks.md`, task 4.2)
   - Write `apps/ming-print-index/archive.config.json` exactly as in `design.md` section 2: the 11 columns with the labels of Requirement 12.1, the Chinese headers, the roles, filters and `lang` there, `expectAscii` on Title in Pinyin, the two glosses, `defaultSort: "title_pinyin"`, `expectRows: 10021`, the pinned `sha256`, the citation verbatim, the help text and the six notes.
   - Done when: `npm run validate -- --app ming-print-index` and `node shared/build/cli.mjs build --app ming-print-index --out <temp folder>` pass (`npm run build -- --app …` does not work: the script already has `--all`), the folder holds only the two allowed files, `npm test` and `lint:lang` pass, and the rendered Data page, the list and records 1872, 98, 18 and 7914 match `design.md` section 3.
   - _Requirements: 12.1 to 12.6, 12.9, Core 1, 2.7, 2.8_
 
 - [ ] M2 Integrity expectations and test (Core 4.3)
-  - `tests/integrity/ming-print-index.expected.json` as in `design.md` section 4, the new branches in `tests/integrity/check.mjs`, a `CONFIRMED` entry in `integrity.test.mjs`, and damaged-copy cases in `selfcheck.test.mjs`. The `''` County entry waits for the owner's answer (requirements section 5, decision 4).
+  - `tests/integrity/ming-print-index.expected.json` as in `design.md` section 4, the new branches in `tests/integrity/check.mjs`, a `CONFIRMED` entry in `integrity.test.mjs`, and damaged-copy cases in `selfcheck.test.mjs`. The `''` County entry (720 cells) is approved (requirements section 5, decision 4).
   - Done when: the test passes, and each damaged copy in `design.md` section 4 (the 665-character value cut, a bare LF made a CRLF, a bare LF made a space, the BOM removed, a duplicate pair removed, one non-ASCII pinyin character replaced, one `''` emptied) is caught for the right reason. The Broadcast integrity tests still pass. Mutation-check the new branches of `check.mjs`.
   - _Requirements: 12.8, Core 14.2_
 

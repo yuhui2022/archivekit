@@ -1,0 +1,38 @@
+{
+  "id": "ming-print-index",
+  "title": "Ming Print Index",
+  "description": "Pinyin title index of Ming-dynasty block-print records.",
+  "source": {
+    "csv": "data.csv",
+    "originalFileName": "MingPrintIndex_10021rows.csv",
+    "expectRows": 10021,
+    "sha256": "a29d8406468984767ccf3796324873df3c4296afd1d0b8ea8a8518c7ed82c481",
+    "citation": "Source: 《全明分省分县刻书考》 (published bibliography of Ming-dynasty imprints), pinyin title index."
+  },
+  "ui": {
+    "searchPlaceholder": "Search title, pinyin, county or printer",
+    "helpText": "Titles, counties and printers are stored in traditional Chinese characters, so a search typed in simplified characters finds nothing. Pinyin is lowercase with spaces between syllables. A quoted phrase such as \"pi tan\" is matched exactly, spaces included, so it also matches inside \"pi tang\"."
+  },
+  "defaultSort": "title_pinyin",
+  "columns": [
+    { "header": "拼音首字母", "key": "initial",      "label": "Pinyin Initial",          "type": "category", "search": false, "filter": "facet", "sort": true,  "role": "detail-only" },
+    { "header": "书名",       "key": "title",        "label": "Title",                   "type": "text",     "search": true,  "filter": null,    "sort": true,  "role": "title",       "lang": "zh-Hant" },
+    { "header": "书名拼音",   "key": "title_pinyin", "label": "Title in Pinyin",         "type": "text",     "search": true,  "filter": null,    "sort": true,  "role": "subtitle",    "expectAscii": true },
+    { "header": "定位单元",   "key": "section",      "label": "Source Section",          "type": "category", "search": false, "filter": "facet", "sort": true,  "role": "detail-only", "lang": "zh-Hant" },
+    { "header": "定位页中文", "key": "page_zh",      "label": "Location Page (Chinese)", "type": "text",     "search": false, "filter": null,    "sort": false, "role": "detail-only", "lang": "zh-Hant" },
+    { "header": "定位页",     "key": "page",         "label": "Location Page",           "type": "number",   "search": false, "filter": null,    "sort": true,  "role": "detail-only" },
+    { "header": "来源",       "key": "source",       "label": "Source",                  "type": "category", "search": false, "filter": "facet", "sort": true,  "role": "detail-only", "lang": "zh-Hant", "glosses": { "轉寫": "Transcription", "對賬修正": "Reconciliation Correction" } },
+    { "header": "县名",       "key": "county",       "label": "County",                  "type": "category", "search": true,  "filter": "facet", "sort": true,  "role": "subtitle",    "lang": "zh-Hant" },
+    { "header": "刻书者",     "key": "printer",      "label": "Printer",                 "type": "category", "search": true,  "filter": "facet", "sort": true,  "role": "subtitle",    "lang": "zh-Hant" },
+    { "header": "合表行号",   "key": "table_row",    "label": "Combined Table Row No.",  "type": "number",   "search": false, "filter": null,    "sort": true,  "role": "detail-only" },
+    { "header": "备注",       "key": "notes",        "label": "Notes",                   "type": "text",     "search": false, "filter": null,    "sort": true,  "role": "subtitle",    "lang": "zh-Hant" }
+  ],
+  "qualityNotes": [
+    { "about": "title_pinyin", "text": "The longest value in this column is an error in the source index, not in the CSV file. It is shown in full, as it is." },
+    { "about": "title_pinyin", "text": "Some pinyin values hold characters that are not ASCII, such as Chinese punctuation. They are listed on this page and are not corrected." },
+    { "about": "section",      "text": "The province or category section of the source book." },
+    { "about": "source",       "text": "Transcription means the row was transcribed from the printed book. Reconciliation Correction means the row was corrected after cross-checking against the combined table. The English words are glosses shown beside the stored value." },
+    { "about": "county",       "text": "Some records have no county. Others hold two apostrophes ('') in that place. Both are kept exactly as they are, and the County filter lists each as its own choice." },
+    { "about": "printer",      "text": "Some records have no printer. A printer cell can hold a line break, which the record page shows as a line break. All values are kept as they are." }
+  ]
+}

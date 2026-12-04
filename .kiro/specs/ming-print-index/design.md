@@ -141,7 +141,7 @@ What the other pages show, from the same render:
 
 What changes in `check.mjs` (a test file, not `shared/`): the existing checks read `missing`, `duplicates`, `emptyStationRows`, `commaInCity` and `ownershipValues` only when the file has them. Task 4.3 adds a branch for each new key, each recounted from the independent reading: `bom` (the file starts with `EF BB BF`, and the build's first header has none), `cells` (rows times columns), `nonAsciiPinyin` (count and first rows), `longestPinyin` (row, title, length in characters, SHA-256 of the value, and that the next longest is 424), `lineBreakCells` (count of cells with a bare LF in the column, none with a CR inside, and the LF kept in `records.json`), `apostropheCounty` (count of cells equal to two apostrophes), `sourceValues` and `printerChoices`. The existing `missing` check is keyed by header for Ming, where Broadcast's was keyed by the same word. A matching `CONFIRMED` entry goes into `integrity.test.mjs` and matching damaged-copy cases into `selfcheck.test.mjs`: the 665-character value cut short, a bare LF turned into a CRLF, a bare LF turned into a space, the BOM removed, one of the 5 pairs removed, one non-ASCII pinyin character replaced, one `''` turned into an empty cell.
 
-Two of these are new relative to the Core design (8.2): `bom` and `apostropheCounty`. The `''` entry waits for your answer to decision 4 in `requirements.md`.
+Two of these are new relative to the Core design (8.2): `bom` and `apostropheCounty`. The owner approved the `''` entry on 4 Dec 2026 (decision 4 in `requirements.md`).
 
 A failing integrity test is never fixed by editing the expectation. It is fixed by finding what changed the data.
 

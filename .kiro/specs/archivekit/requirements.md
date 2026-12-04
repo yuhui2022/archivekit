@@ -52,6 +52,7 @@ Both files parse with no ragged rows. Both need a real CSV parser, for different
 - `定位单元` has 28 distinct values (examples: `浙江`, `福建`, `江蘇家刻`, `釋卷`). `来源` has 2: `轉寫` (9,007 rows) and `對賬修正` (1,014 rows).
 - `定位页` and `合表行号` are always digits when present.
 - 40 `刻书者` cells contain a bare LF inside the cell (see the paragraph above). Line endings in the file are otherwise CRLF.
+- 720 `县名` cells hold the two ASCII apostrophes `''` (`U+0027 U+0027`) and not a county name. It is the third most common County value. Found on 4 Dec 2026 while writing the Ming app spec, and added to this list by the owner the same day.
 
 ## 2. Requirements
 
