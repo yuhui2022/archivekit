@@ -504,7 +504,15 @@ All runtime files are plain browser ES modules. They import no package and no `n
 - [ ] 4.1 **[OWNER]** Write and approve the app spec `.kiro/specs/ming-print-index/`
   - Same rules as 3.1. App-specific criteria come from Requirement 12: the 11 labels, the two glosses, the 4,441-value Printer facet, the row 1872 report, the simplified-character help text.
   - Wait for your approval before 4.2.
+  - **Draft written 2026-12-04, waiting for owner approval.** Files: `.kiro/specs/ming-print-index/requirements.md`, `design.md`, `tasks.md`. The box stays unticked until the owner approves. The drafted config was built from the real CSV in a temporary folder outside the repository to check it (10,021 rows, hash matched, `validate` and `build` passed), and the Data page, the list and five records were rendered from that build. Nothing under `apps/` or `shared/` was changed, and no test was added or changed.
+  - Findings the owner should see: (1) **the template has no field for an app's help text**, and the Core says the Ming help text states the simplified-character limit, so one small change to `shared/` is proposed as task 4.1a; (2) **720 County cells hold two apostrophes (`''`)**, a data quirk that is not in the owner's list, shown as stored, with a proposal to record it; (3) the template has no marker for "records that have a note" (12.5), so the draft puts Notes in the table; (4) the default sort by pinyin reorders all but 221 of the 10,021 rows relative to the file.
   - _Requirements: 16.1, 12.x_
+
+- [ ] 4.1a `ui.helpText`: an app's own help text under the search hint **(proposed in 4.1, needs the owner's approval)**
+  - Generic change in `shared/`: an optional `ui.helpText` (1 to 600 characters) in the config, validated, in the schema, and shown as a second hint paragraph in the list view, with the search box described by both. No app-specific string. With no `helpText` nothing changes.
+  - Core tests for the config and the list view (see `.kiro/specs/ming-print-index/design.md` section 6 and task M0), mutation-checked. Re-verify the Broadcast app by hand (tests and a before-and-after comparison of its build), because `npm run verify:apps` does not exist until 4.6.
+  - Must be done before 4.2, because the Ming config uses it.
+  - _Requirements: Core 3.9, section 3 (out of scope: variant matching), 12.x_
 
 - [ ] 4.2 App config
   - `apps/ming-print-index/archive.config.json`: 11 columns with the exact labels from requirement 12.1, `header` values in Chinese, `lang: zh-Hant` on Chinese text columns, `expectAscii` on `书名拼音`, searchable title, pinyin, county, printer, facets for Pinyin Initial, Source Section, Source, County, Printer, glosses for the two Source values, `qualityNotes` containing the "error in the source index, not in the CSV" statement for the pinyin column, `expectRows: 10021`, `sha256` pinned, citation string verbatim, default sort by Title in Pinyin.
