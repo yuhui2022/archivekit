@@ -19,7 +19,9 @@
    facet value is shown as a line break. In the results table it collapses to a space. */
 .cell,
 .facet-value,
-.gloss {
+.gloss,
+.record-value,
+.record-view h2 {
   overflow-wrap: anywhere;
 }
 

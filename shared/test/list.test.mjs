@@ -6,14 +6,11 @@ import { start } from '../runtime/app.mjs';
 import { SEARCH_HELP, DEBOUNCE_MS } from '../runtime/views/list.mjs';
 import { makeDocument, makeWindow } from './helpers/dom-stub.mjs';
 import { thirdArchive } from './helpers/third-archive.mjs';
+import { boot, byClass, byId, byRole, hasClass, jsonFetch } from './helpers/boot.mjs';
 
 // ---------------------------------------------------------------------------
 // Helpers
 
-const hasClass = (el, name) => (el.getAttribute('class') ?? '').split(/\s+/).includes(name);
-const byClass = (root, name) => root.findAll((el) => hasClass(el, name));
-const byId = (root, id) => root.findAll((el) => el.id === id)[0] ?? null;
-const byRole = (root, role) => root.findAll((el) => el.getAttribute('role') === role);
 const fieldset = (root, key) => root.findAll((el) => el.tagName === 'FIELDSET' && el.getAttribute('data-key') === key)[0] ?? null;
 const bodyRows = (main) => main.querySelector('tbody').querySelectorAll('tr');
 const cellsOf = (row) => row.querySelectorAll('td');
@@ -29,24 +26,6 @@ const items = (set) => byClass(set, 'facet-item').map((li) => ({
 }));
 const itemFor = (set, value) => items(set).find((i) => i.value === value);
 const searchBox = (main) => byId(main, 'search-input');
-
-function jsonFetch(records, meta) {
-  return async (url) => ({
-    ok: true,
-    status: 200,
-    text: async () => JSON.stringify(url.endsWith('records.json') ? records : meta),
-  });
-}
-
-/** Start the real app with the real views on the fixture, or on `data`. `tweak(meta, records)` may change the data first. */
-async function boot({ hash = '', tweak = null, data = null } = {}) {
-  const { records, meta } = data ?? thirdArchive();
-  if (tweak) tweak(meta, records);
-  const doc = makeDocument();
-  const win = makeWindow(hash);
-  const app = await start({ doc, win, fetchImpl: jsonFetch(records, meta) });
-  return { doc, win, app, main: doc.getElementById('main'), footer: doc.getElementById('footer') };
-}
 
 /** A fixture archive with a page size of 10, so its 30 rows make 3 pages. */
 const tenPerPage = (meta) => { meta.config.ui.pageSize = 10; };
@@ -168,7 +147,7 @@ test('title: the page title names the archive, and the view when it has a name',
   win.location.hash = '#/data';
   assert.equal(doc.title, 'Data and sources - Third archive');
   win.location.hash = '#/r/5';
-  assert.equal(doc.title, 'Record 5 - Third archive');
+  assert.equal(doc.title, '水滸傳 - Third archive'); // the title column of record 5
   win.location.hash = '#/r/abc';
   assert.equal(doc.title, 'Record not found - Third archive');
   win.location.hash = '#/?q=a';
@@ -898,7 +877,7 @@ test('back from a record: focus goes to the row the visitor came from', async ()
   const link = bodyRows(main).map((row) => row.querySelector('a')).find((a) => a.getAttribute('href').startsWith('#/r/4?'));
   assert.ok(link);
   win.location.hash = link.getAttribute('href');
-  assert.match(main.textContent, /Record 4/);
+  assert.match(main.textContent, /Data row 4 of 30/);
   win.location.hash = '#/?q=a'; // what Back to results does
   const again = bodyRows(main).map((row) => row.querySelector('a')).find((a) => a.getAttribute('href').startsWith('#/r/4?'));
   assert.equal(doc.activeElement, again);
