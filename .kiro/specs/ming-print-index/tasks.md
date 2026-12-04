@@ -26,12 +26,12 @@ Rules for every task (from the Core list, unchanged):
   - Done when: `npm run validate -- --app ming-print-index` and `node shared/build/cli.mjs build --app ming-print-index --out <temp folder>` pass (`npm run build -- --app …` does not work: the script already has `--all`), the folder holds only the two allowed files, `npm test` and `lint:lang` pass, and the rendered Data page, the list and records 1872, 98, 18 and 7914 match `design.md` section 3.
   - _Requirements: 12.1 to 12.6, 12.9, Core 1, 2.7, 2.8_
 
-- [ ] M2 Integrity expectations and test (Core 4.3)
+- [x] M2 **SKIPPED for time (owner decision, 2026-12-04)** Integrity expectations and test (Core 4.3). See the Core `tasks.md`, task 4.3, for the reason and for what is and is not protected.
   - `tests/integrity/ming-print-index.expected.json` as in `design.md` section 4, the new branches in `tests/integrity/check.mjs`, a `CONFIRMED` entry in `integrity.test.mjs`, and damaged-copy cases in `selfcheck.test.mjs`. The `''` County entry (720 cells) is approved (requirements section 5, decision 4).
   - Done when: the test passes, and each damaged copy in `design.md` section 4 (the 665-character value cut, a bare LF made a CRLF, a bare LF made a space, the BOM removed, a duplicate pair removed, one non-ASCII pinyin character replaced, one `''` emptied) is caught for the right reason. The Broadcast integrity tests still pass. Mutation-check the new branches of `check.mjs`.
   - _Requirements: 12.8, Core 14.2_
 
-- [ ] M3 Browser tests (Core 4.4)
+- [ ] M3 **NOT STARTED (owner instruction, 2026-12-04)** Browser tests (Core 4.4)
   - `tests/e2e/ming-print-index.spec.mjs` with the 18 checks in `design.md` section 5, and its name added to the `apps` project's `testMatch` in `playwright.config.mjs`.
   - Done when: the new tests pass, deliberate bugs in the config and the runtime are caught (as for Broadcast), axe finds no violation on the list, record 1872 and the Data page at 360 px and 1280 px, and the 33 Broadcast tests and 14 fixture tests still pass.
   - _Requirements: 12.x, Core 10.x, 9.x, 4.8_

@@ -11,11 +11,11 @@
 //   them, so they are listed in PENDING_ROOT_FILES. A pending file that is missing is
 //   reported as a TODO test (visible in the output, not a failure). A pending file that
 //   exists is checked like any other. Task 1.7 removed `index.html` from the list, so a
-//   missing landing page fails now. Task 5.6 removes `README.md` from the list.
+//   missing landing page fails now. Task 5.6 removed `README.md` too, so the list is empty
+//   and a missing README fails. The README rules are in section 9.
 //
 // Extension points for later tasks:
-//   - README rules (task 5.6): add them at the marked section near the end of this file.
-//   - `dist/` rules (task 5.3): same section.
+//   - `dist/` rules (task 5.3): the marked section at the end of this file.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -46,8 +46,8 @@ const REQUIRED_APP_FILES = ['data.csv'];
 /** Operating-system files that the build also ignores (design 5, emit.mjs). */
 const IGNORED_FILE_NAMES = new Set(['.DS_Store', 'Thumbs.db']);
 
-/** Root files owned by later tasks. See the comment at the top of this file. */
-const PENDING_ROOT_FILES = new Set(['README.md']);
+/** Root files owned by later tasks. See the comment at the top of this file. Empty since task 5.6. */
+const PENDING_ROOT_FILES = new Set();
 
 /**
  * Where a built app lives under dist/, relative to the site root (design 5.1:
@@ -888,9 +888,222 @@ test('self-check: findWorkflowProblems', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 9. Rules added by later tasks go below this line
+// 9. README rules (task 5.6; requirements 10.5, 13.5, 15.6, 15.7)
+// ---------------------------------------------------------------------------
+
+/** The two citation strings, as `.kiro/steering/citations.md` holds them (one fenced block under each heading). */
+function citationsFromSteering(text) {
+  const block = (heading) => {
+    const match = new RegExp(`## ${heading}\\s+\`\`\`\\r?\\n([^\\r\\n]+)\\r?\\n\`\`\``).exec(text);
+    return match ? match[1] : null;
+  }
+  return { broadcast: block('Broadcast 1965'), ming: block('Ming Print Index') };
+}
+
+/** The two sentences that must never be written (steering citations.md, design 10.2). Whitespace and case are ignored. */
+const BANNED_SENTENCES = ['MIT covers everything', 'no licence is claimed for either dataset'];
+function findBannedSentences(text) {
+  const flat = text.replace(/\s+/g, ' ').toLowerCase();
+  return BANNED_SENTENCES.filter((sentence) => flat.includes(sentence.toLowerCase()));
+}
+
+/** The part of the README under the licence statement that starts with `startsWith`, up to the next statement or heading. */
+function licenceStatement(readme, startsWith) {
+  const start = readme.indexOf(startsWith);
+  if (start === -1) return null;
+  const rest = readme.slice(start + startsWith.length);
+  const end = rest.search(/\n\d\. \*\*|\n#{1,6} |\nEach citation/);
+  return startsWith + (end === -1 ? rest : rest.slice(0, end));
+}
+
+/** Everything the README must say about licences. Returns a list of problems. */
+function licenceProblems(readme, citations) {
+  const problems = [];
+  const code = 'Code in this repository is MIT licensed. MIT covers the code only, not the data.';
+  if (!readme.includes(code)) problems.push(`missing the code statement: "${code}"`);
+  const broadcast = licenceStatement(readme, '2. **Broadcast 1965 data.**');
+  if (broadcast === null) problems.push('missing the Broadcast 1965 data statement');
+  else {
+    if (!broadcast.includes(citations.broadcast)) problems.push('the Broadcast statement does not hold the Broadcast citation');
+    if (!/public domain/.test(broadcast)) problems.push('the Broadcast statement lost the phrase "public domain"');
+  }
+  const ming = licenceStatement(readme, '3. **Ming Print Index data.**');
+  if (ming === null) problems.push('missing the Ming Print Index data statement');
+  else {
+    if (!ming.includes(citations.ming)) problems.push('the Ming statement does not hold the Ming citation');
+    const claim = 'It says nothing about licence or public domain, and no licence is claimed for the source book.';
+    if (!ming.includes(claim)) problems.push(`the Ming statement lost: "${claim}"`);
+    const withoutDenial = ming.replace(claim, '').replace(citations.ming, '');
+    if (/public domain|licensed|released|creative commons|\bcc[- ]by\b/i.test(withoutDenial)) {
+      problems.push('the Ming statement describes the data or the book as public domain or under a licence');
+    }
+  }
+  return problems;
+}
+
+/** The build command and the Node note (requirement 13.5). */
+function buildNoteProblems(readme) {
+  const problems = [];
+  if (!readme.includes('npm run build')) problems.push('missing the build command `npm run build`');
+  if (!/you need Node\.js 22 or later/.test(readme)) problems.push('missing: building needs Node.js 22 or later');
+  if (!/you need no Node\.js at all/.test(readme)) problems.push('missing: viewing or hosting the built site needs no Node.js');
+  return problems;
+}
+
+/** Relative links in a Markdown text that do not point at a file or folder. `exists` takes a path from the repository root. */
+function brokenRelativeLinks(markdown, exists) {
+  const broken = [];
+  for (const match of markdown.matchAll(/\]\((?!https?:|mailto:|#)([^)\s]+)\)/g)) {
+    const target = decodeURIComponent(match[1].split('#')[0]).replace(/\/$/, '');
+    if (target !== '' && !exists(target)) broken.push(match[1]);
+  }
+  return broken;
+}
+
+const CITATIONS = citationsFromSteering(readText('.kiro/steering/citations.md'));
+const README = isFile('README.md') ? readText('README.md') : null;
+
+test('readme: the two citation strings are read from the steering file', () => {
+  assert.equal(
+    CITATIONS.broadcast,
+    'Source: FBIS, Broadcasting Stations of the World 1965, Part I \u2014 data as of 1 March 1965. U.S. government publication, public domain.',
+  );
+  assert.equal(
+    CITATIONS.ming,
+    'Source: \u300A\u5168\u660E\u5206\u7701\u5206\u53BF\u523B\u4E66\u8003\u300B (published bibliography of Ming-dynasty imprints), pinyin title index.',
+  );
+});
+
+test('readme: it exists and holds both citation strings verbatim', () => {
+  assert.ok(README !== null, 'README.md is missing');
+  assert.ok(README.includes(CITATIONS.broadcast), 'the Broadcast 1965 citation is missing or changed');
+  assert.ok(README.includes(CITATIONS.ming), 'the Ming Print Index citation is missing or changed');
+});
+
+for (const id of APP_IDS) {
+  test(`readme: the citation in apps/${id}/archive.config.json is the steering string, character for character`, () => {
+    const config = JSON.parse(readText(`apps/${id}/archive.config.json`));
+    const expected = id === 'broadcast-1965' ? CITATIONS.broadcast : CITATIONS.ming;
+    assert.equal(config.source.citation, expected);
+  });
+}
+
+test('readme: the three licence statements are there, kept separate, and the Ming one claims nothing', () => {
+  assert.deepEqual(licenceProblems(README ?? '', CITATIONS), []);
+});
+
+test('readme: the banned sentences are not in the README or in any tracked source, doc or test file', () => {
+  assert.ok(README !== null);
+  assert.deepEqual(findBannedSentences(README), []);
+  // The steering file, the specs and this file name the sentences in order to forbid them.
+  const mayQuote = (file) => file === 'tests/repo-rules.test.mjs' || file === '.kiro/steering/citations.md' || file.startsWith('.kiro/specs/');
+  const textFile = /\.(md|mjs|js|json|html|css|yml|yaml|txt)$/i;
+  const found = [];
+  for (const file of git(['ls-files']).split('\n').filter(Boolean)) {
+    if (mayQuote(file) || !textFile.test(file) || !isFile(file)) continue;
+    const text = readText(file);
+    if (text !== null && findBannedSentences(text).length > 0) found.push(file);
+  }
+  assert.deepEqual(found, []);
+});
+
+test('readme: the build command and the Node note are there', () => {
+  assert.deepEqual(buildNoteProblems(README ?? ''), []);
+});
+
+test('readme: a planned download of the filtered results is not described, and the limit is stated', () => {
+  assert.ok(README !== null);
+  assert.ok(!/\bexport/i.test(README), 'the README must not describe an export');
+  assert.ok(/filtered results cannot be downloaded/i.test(README));
+  assert.ok(/The original CSV can/.test(README));
+});
+
+test('readme: the live addresses are the three lowercase Pages addresses, and the repository address', () => {
+  assert.ok(README !== null);
+  for (const url of [
+    'https://yuhui2022.github.io/archivekit/',
+    'https://yuhui2022.github.io/archivekit/apps/broadcast-1965/',
+    'https://yuhui2022.github.io/archivekit/apps/ming-print-index/',
+    'https://github.com/yuhui2022/archivekit',
+  ]) {
+    assert.ok(README.includes(url), `missing ${url}`);
+  }
+  for (const [url] of README.matchAll(/https?:\/\/[^\s)>`]*(?:github\.io|github\.com)[^\s)>`]*/g)) {
+    assert.equal(url, url.toLowerCase(), `${url} has capital letters`);
+  }
+});
+
+test('readme: every relative link points at a file or a folder that exists', () => {
+  assert.ok(README !== null);
+  assert.deepEqual(brokenRelativeLinks(README, (rel) => isFile(rel) || isDirectory(rel)), []);
+});
+
+test('readme: it lists every spec, steering file and hook that is in the repository', () => {
+  assert.ok(README !== null);
+  for (const spec of readdirSync(abs('.kiro/specs'), { withFileTypes: true }).filter((e) => e.isDirectory())) {
+    assert.ok(README.includes(`.kiro/specs/${spec.name}/`), `the spec ${spec.name} is not in the README`);
+  }
+  for (const file of readdirSync(abs('.kiro/steering')).filter((f) => f.endsWith('.md'))) {
+    assert.ok(README.includes(`.kiro/steering/${file}`), `the steering file ${file} is not in the README`);
+  }
+  for (const file of readdirSync(abs('.kiro/hooks')).filter((f) => f.endsWith('.json'))) {
+    assert.ok(README.includes(`.kiro/hooks/${file}`), `the hook ${file} is not in the README`);
+  }
+});
+
+test('readme: no placeholder was left in it', () => {
+  assert.ok(README !== null);
+  assert.ok(!/\b[A-Z]{2,}(?:_[A-Z]+)+\b/.test(README), 'an UPPER_CASE_PLACEHOLDER is left in the README');
+  assert.ok(!/\b(TODO|TBD|FIXME|lorem ipsum)\b/i.test(README));
+});
+
+test('readme: it says plainly what is not tested for Ming Print Index and for speed', () => {
+  assert.ok(README !== null);
+  assert.match(README, /Ming Print Index has no automated integrity test and no automated browser test/);
+  assert.match(README, /no automated latency test yet/);
+});
+
+test('self-check: the README helpers notice what they are meant to notice', () => {
+  const good = [
+    'Node: To run the build you need Node.js 22 or later. To view or host it you need no Node.js at all. `npm run build`.',
+  ].join('\n');
+  assert.deepEqual(buildNoteProblems(good), []);
+  assert.equal(buildNoteProblems('npm run build').length, 2);
+  assert.equal(buildNoteProblems('you need Node.js 22 or later, and you need no Node.js at all').length, 1);
+
+  assert.deepEqual(findBannedSentences('Fine.'), []);
+  assert.deepEqual(findBannedSentences('So MIT  covers\neverything here'), ['MIT covers everything']);
+  assert.deepEqual(findBannedSentences('No licence is claimed for either dataset.'), ['no licence is claimed for either dataset']);
+  assert.deepEqual(findBannedSentences('MIT covers the code only, not the data.'), []);
+
+  const cites = { broadcast: 'Source: B, public domain.', ming: 'Source: M.' };
+  const readme = [
+    'Code in this repository is MIT licensed. MIT covers the code only, not the data.',
+    '',
+    '2. **Broadcast 1965 data.** It uses this citation:',
+    '',
+    '   > Source: B, public domain.',
+    '',
+    '3. **Ming Print Index data.** It uses this citation. It says nothing about licence or public domain, and no licence is claimed for the source book.',
+    '',
+    '   > Source: M.',
+    '',
+    'Each citation is shown.',
+  ].join('\n');
+  assert.deepEqual(licenceProblems(readme, cites), []);
+  assert.ok(licenceProblems(readme.replace('MIT covers the code only, not the data.', ''), cites).length >= 1);
+  assert.ok(licenceProblems(readme.replace('> Source: B, public domain.', '> Source: B.'), cites).length >= 1);
+  assert.ok(licenceProblems(readme.replace('3. **Ming Print Index data.** It uses', '3. **Ming Print Index data.** The data is public domain. It uses'), cites).length >= 1);
+  assert.ok(licenceProblems(readme.replace('and no licence is claimed for the source book', 'and it is fine'), cites).length >= 1);
+  assert.ok(licenceProblems(readme.replace('3. **Ming Print Index data.**', '3. **Ming**'), cites).length >= 1);
+
+  assert.deepEqual(brokenRelativeLinks('[a](x/y.md) [b](https://e.com) [c](#top) [d](z/)', (p) => p === 'x/y.md' || p === 'z'), []);
+  assert.deepEqual(brokenRelativeLinks('[a](nope.md#part) [b](ok.md)', (p) => p === 'ok.md'), ['nope.md#part']);
+
+  assert.deepEqual(citationsFromSteering('## Broadcast 1965\n\n```\nX\n```\n\n## Ming Print Index\n\n```\nY\n```\n'), { broadcast: 'X', ming: 'Y' });
+});
+
+// ---------------------------------------------------------------------------
+// 10. Rules added by later tasks go below this line
 // ---------------------------------------------------------------------------
 // Task 5.3: dist/ has no node_modules, package.json or csv-parse.
-// Task 5.6: README rules (three licence statements, banned sentences, both citation
-//           strings, `npm run build`, Node note). Then remove README.md from
-//           PENDING_ROOT_FILES at the top of this file.
