@@ -173,6 +173,39 @@ test('emit: meta.json does not depend on the key order the author wrote', () => 
   );
 });
 
+test('emit: ui fields have a fixed order, and ui.helpText reaches meta.json exactly as written', () => {
+  const text = 'Line one "quoted" <b>x</b> & more.\nLine two \u{20000}.';
+  assert.deepEqual(
+    Object.keys(canonicalConfig({ id: 'x', ui: { pageSize: 25, helpText: text, searchPlaceholder: 'S' } }).ui),
+    ['searchPlaceholder', 'helpText', 'pageSize'],
+  );
+  const site = siteCopy();
+  editConfig(site, (config) => { config.ui = { pageSize: 25, helpText: text, searchPlaceholder: 'Search' }; });
+  const out = tempDir();
+  assert.equal(buildFixture(site, out).code, 0);
+  const raw = readFileSync(path.join(out, 'apps', 'sample', 'data', 'meta.json'), 'utf8');
+  const meta = JSON.parse(raw);
+  assert.equal(meta.config.ui.helpText, text);
+  assert.deepEqual(Object.keys(meta.config.ui), ['searchPlaceholder', 'helpText', 'pageSize']);
+  assert.ok(raw.indexOf('"searchPlaceholder"') < raw.indexOf('"helpText"') && raw.indexOf('"helpText"') < raw.indexOf('"pageSize"'));
+});
+
+test('emit: a config with no helpText builds the same meta.json as before the field existed (the ui block is unchanged)', () => {
+  const out = tempDir();
+  assert.equal(buildFixture(FIXTURE, out).code, 0);
+  const meta = JSON.parse(readFileSync(path.join(out, 'apps', 'sample', 'data', 'meta.json'), 'utf8'));
+  assert.equal('helpText' in meta.config.ui, false);
+});
+
+test('emit: a help text over 600 characters stops the build and names ui.helpText', () => {
+  const site = siteCopy();
+  editConfig(site, (config) => { config.ui = { ...config.ui, helpText: 'a'.repeat(601) }; });
+  const result = buildFixture(site, tempDir());
+  assert.notEqual(result.code, 0);
+  assert.match(result.err, /ui\.helpText/);
+  assert.match(result.err, /at most 600 characters/);
+});
+
 test('emit: output holds no absolute path, no timestamp and nothing from node_modules', () => {
   const out = tempDir();
   assert.equal(buildFixture(FIXTURE, out).code, 0);

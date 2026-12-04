@@ -108,6 +108,72 @@ test('page: the search help says a quoted phrase is an exact substring with its 
   assert.match(SEARCH_HELP, /"red apple"/);
 });
 
+// ---- ui.helpText (task 4.1a) ----
+
+const APP_HELP = 'Values are stored in one script, so a search typed in another finds nothing. A phrase such as "pi tan" is exact.';
+const withHelp = (text) => (meta) => { meta.config.ui.helpText = text; };
+
+test('app help: it is a second hint paragraph after the Core one, in the search region, and the box is described by both', async () => {
+  const { main } = await boot({ tweak: withHelp(APP_HELP) });
+  const region = byRole(main, 'search')[0];
+  assert.deepEqual(region.childNodes.map((n) => n.id || n.tagName), ['LABEL', 'search-input', 'search-help', 'search-help-app']);
+  const core = byId(main, 'search-help');
+  const app = byId(main, 'search-help-app');
+  assert.equal(app.tagName, 'P');
+  assert.ok(hasClass(app, 'hint'));
+  assert.equal(app.textContent, APP_HELP);
+  assert.equal(core.textContent, SEARCH_HELP, 'the Core hint is unchanged');
+  assert.equal(searchBox(main).getAttribute('aria-describedby'), 'search-help search-help-app');
+  assert.equal(byClass(main, 'hint').filter((el) => el.id.startsWith('search-help')).length, 2);
+});
+
+test('app help: it is inserted as text, so markup, quotes, ampersands and line breaks are shown as typed', async () => {
+  const text = 'Use <b>bold</b> & "quotes".\nSecond line with <img src=x onerror=alert(1)>.';
+  const { main } = await boot({ tweak: withHelp(text) });
+  assert.equal(byId(main, 'search-help-app').textContent, text);
+  assert.equal(main.findAll((el) => el.tagName === 'B' || el.tagName === 'IMG').length, 0);
+});
+
+test('app help: a 600-character text is shown whole', async () => {
+  const text = `${'word '.repeat(119)}end.`;
+  assert.equal(text.length, 599);
+  const { main } = await boot({ tweak: withHelp(text) });
+  assert.equal(byId(main, 'search-help-app').textContent, text);
+});
+
+test('app help: with none in the config there is no second paragraph and the box is described as before', async () => {
+  const { main } = await boot();
+  assert.equal(byId(main, 'search-help-app'), null);
+  assert.equal(searchBox(main).getAttribute('aria-describedby'), 'search-help');
+  assert.deepEqual(byRole(main, 'search')[0].childNodes.map((n) => n.id || n.tagName), ['LABEL', 'search-input', 'search-help']);
+});
+
+test('app help: an empty or non-text value in meta.json is ignored, with no empty paragraph', async () => {
+  for (const bad of ['', null, 5, {}, ['a']]) {
+    const { main } = await boot({ tweak: withHelp(bad) });
+    assert.equal(byId(main, 'search-help-app'), null, JSON.stringify(bad));
+    assert.equal(searchBox(main).getAttribute('aria-describedby'), 'search-help', JSON.stringify(bad));
+  }
+});
+
+test('app help: it belongs to the list view, so a record page does not show it and the list shows it again on return', async () => {
+  const { main, win } = await boot({ tweak: withHelp(APP_HELP) });
+  win.location.hash = '#/r/3';
+  assert.equal(byId(main, 'search-help-app'), null);
+  win.location.hash = '#/data';
+  assert.equal(byId(main, 'search-help-app'), null);
+  win.location.hash = '#/?q=a';
+  assert.equal(byId(main, 'search-help-app').textContent, APP_HELP);
+  assert.equal(searchBox(main).value, 'a');
+});
+
+test('app help: typing in the box and filtering do not replace or remove it', async () => {
+  const { main, win } = await boot({ tweak: withHelp(APP_HELP) });
+  const before = byId(main, 'search-help-app');
+  win.location.hash = '#/?q=suzhou&p=1';
+  assert.equal(byId(main, 'search-help-app'), before, 'the same element, so a screen reader does not hear it again');
+});
+
 test('page: with no search placeholder in the config the box has none', async () => {
   const { main } = await boot({ tweak: (meta) => { delete meta.config.ui.searchPlaceholder; } });
   assert.equal(searchBox(main).hasAttribute('placeholder'), false);

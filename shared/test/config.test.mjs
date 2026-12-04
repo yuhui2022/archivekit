@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { validateConfig, assertValidConfig, FIELDS, TYPES, ROLES } from '../build/config.mjs';
+import { validateConfig, assertValidConfig, FIELDS, TYPES, ROLES, HELP_TEXT_MAX } from '../build/config.mjs';
 
 const HEADERS = ['name', 'area', 'size', '定位单元', 'notes'];
 const FOLDER = 'sample-archive';
@@ -167,6 +167,59 @@ for (const good of [10, 50, 200]) {
   });
 }
 
+// ---- ui.helpText (task 4.1a): an app's own paragraph under the search hint ----
+
+for (const good of [
+  'One short sentence.',
+  'a'.repeat(HELP_TEXT_MAX),
+  '\u{20000}'.repeat(HELP_TEXT_MAX), // 600 characters, 1,200 UTF-16 units: the limit counts characters
+  'Text with "quotes", <b>markup</b> and a line\nbreak.',
+  ' ',
+]) {
+  test(`helpText ${JSON.stringify(good.length > 30 ? `${good.slice(0, 30)}...` : good)} (${[...good].length} characters) is accepted`, () => {
+    const config = base();
+    config.ui.helpText = good;
+    const result = check(config);
+    assert.deepEqual(result.problems, []);
+    assert.equal(result.ok, true);
+  });
+}
+
+for (const [name, bad, part] of [
+  ['an empty string', '', 'non-empty string'],
+  ['601 characters', 'a'.repeat(HELP_TEXT_MAX + 1), `at most ${HELP_TEXT_MAX} characters (got ${HELP_TEXT_MAX + 1})`],
+  ['601 characters, each of them two UTF-16 units', '\u{20000}'.repeat(HELP_TEXT_MAX + 1), `at most ${HELP_TEXT_MAX} characters`],
+  ['a number', 5, 'non-empty string'],
+  ['null', null, 'non-empty string'],
+  ['true', true, 'non-empty string'],
+  ['an array', ['a'], 'non-empty string'],
+  ['an object', { text: 'a' }, 'non-empty string'],
+]) {
+  expectProblem(`helpText: ${name} is rejected`, (c) => { c.ui.helpText = bad; }, 'ui.helpText', part);
+}
+
+test('helpText is optional: a config without it passes, and the field is in the list of ui fields', () => {
+  const config = base();
+  delete config.ui.helpText;
+  assert.equal(check(config).ok, true);
+  assert.ok(FIELDS.ui.includes('helpText'));
+  assert.equal(HELP_TEXT_MAX, 600);
+});
+
+test('helpText: a ui with only a help text and nothing else passes', () => {
+  const config = base();
+  config.ui = { helpText: 'Only this.' };
+  assert.equal(check(config).ok, true);
+});
+
+test('helpText is reported with the other problems, each at its own path, in one pass', () => {
+  const config = base();
+  config.ui.helpText = '';
+  config.ui.pageSize = 5;
+  config.ui.searchPlaceholder = '';
+  assert.deepEqual([...paths(check(config))].sort(), ['ui.helpText', 'ui.pageSize', 'ui.searchPlaceholder']);
+});
+
 // ---- unknown fields, at every level ----
 
 expectProblem('unknown top-level field', (c) => { c.colour = 'red'; }, 'colour', 'unknown field');
@@ -283,6 +336,10 @@ test('archive.config.schema.json lists the same fields and values as the validat
   assert.deepEqual(names(schema), [...FIELDS.root].sort());
   assert.deepEqual(names(schema.properties.source), [...FIELDS.source].sort());
   assert.deepEqual(names(schema.properties.ui), [...FIELDS.ui].sort());
+  const helpText = schema.properties.ui.properties.helpText;
+  assert.equal(helpText.type, 'string');
+  assert.equal(helpText.minLength, 1);
+  assert.equal(helpText.maxLength, HELP_TEXT_MAX, 'the schema and the validator agree on the longest help text');
   assert.deepEqual(names(schema.properties.columns.items), [...FIELDS.column].sort());
   assert.deepEqual(names(schema.properties.qualityNotes.items), [...FIELDS.qualityNote].sort());
   assert.deepEqual(schema.properties.columns.items.properties.type.enum, TYPES);

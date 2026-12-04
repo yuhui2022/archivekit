@@ -63,6 +63,12 @@
           "type": "string",
           "minLength": 1
         },
+        "helpText": {
+          "description": "An extra paragraph of help, shown under the search hint of the list page. Plain text, at most 600 characters. It follows the language policy for ui.* fields: English only. Use it for what is true of this dataset, for example how its text is written.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
         "pageSize": {
           "description": "Rows per result page. Default 50.",
           "type": "integer",

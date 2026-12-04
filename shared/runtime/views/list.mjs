@@ -58,13 +58,17 @@ export function mount(context) {
   // ---------------------------------------------------------------------
   // Search box
 
+  // An app may add its own paragraph of help under the Core hint (config `ui.helpText`, task 4.1a).
+  // It is inserted as text. Without it the page is exactly what it was.
+  const appHelp = typeof config.ui.helpText === 'string' && config.ui.helpText !== '' ? config.ui.helpText : null;
+
   const searchInput = h('input', {
     type: 'search',
     id: 'search-input',
     autocomplete: 'off',
     spellcheck: 'false',
     placeholder: config.ui.searchPlaceholder,
-    'aria-describedby': 'search-help',
+    'aria-describedby': appHelp === null ? 'search-help' : 'search-help search-help-app',
   });
   searchInput.value = route.state.q;
 
@@ -87,6 +91,7 @@ export function mount(context) {
     h('label', { for: 'search-input' }, 'Search'),
     searchInput,
     h('p', { id: 'search-help', class: 'hint' }, SEARCH_HELP),
+    appHelp === null ? null : h('p', { id: 'search-help-app', class: 'hint' }, appHelp),
   );
 
   // ---------------------------------------------------------------------

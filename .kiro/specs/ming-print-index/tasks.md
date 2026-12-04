@@ -2,7 +2,7 @@
 
 **Template spec:** `.kiro/specs/archivekit/` (Core). These tasks are the app's slice of Core tasks 4.1a to 4.6. They do not restate the Core. Requirements are in `requirements.md` and the design in `design.md`, both in this folder.
 
-Status: **DRAFT for owner approval** (Core task 4.1). None of the tasks below starts until the owner approves this spec.
+Status: **APPROVED** by the owner on 2026-12-04 (Core task 4.1). M0 is done. M1 to M5 wait for their turn.
 
 Rules for every task (from the Core list, unchanged):
 
@@ -15,7 +15,7 @@ Rules for every task (from the Core list, unchanged):
 
 ---
 
-- [ ] M0 `ui.helpText` in the template (Core 4.1a). Needs the owner's approval of design section 6 and the help text in requirements section 5, decision 2.
+- [x] M0 `ui.helpText` in the template (Core 4.1a). **Done 2026-12-04** (evidence in the Core `tasks.md`, task 4.1a)
   - `shared/build/config.mjs` allows `ui.helpText` (optional, a string of 1 to 600 characters, anything else is a problem with its JSON path). `shared/schema/archive.config.schema.json` has it. `shared/runtime/views/list.mjs` shows it as a second `p.hint` under the Core hint, as text, and the search box's `aria-describedby` names both. With no `helpText` the page and the `aria-describedby` are exactly what they are today.
   - Core tests: config (accepted; empty, 601 characters, number and object rejected; other unknown `ui` fields still rejected), list (the paragraph, text only, described by the input; absent means no extra paragraph and an unchanged `aria-describedby`), and a markup test (`<b>` stays text). Mutation-check them.
   - Done when: `npm test` passes, `lint:lang` passes, the 33 Broadcast browser tests and the 14 fixture tests pass unchanged, and the Broadcast `meta.json` is byte-for-byte what it was (compare a build before and after). `npm run verify:apps` does not exist until M5, so this check is run by hand.

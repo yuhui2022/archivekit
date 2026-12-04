@@ -12,12 +12,14 @@ export const ROLES = ['title', 'subtitle', 'detail-only'];
 export const FILTERS = ['facet', 'range'];
 export const PAGE_SIZE_MIN = 10;
 export const PAGE_SIZE_MAX = 200;
+/** Longest `ui.helpText`, in characters (not UTF-16 units). It is a short paragraph under the search hint. */
+export const HELP_TEXT_MAX = 600;
 
 // Allowed field names at each level. Anything else is an "unknown field" problem.
 export const FIELDS = {
   root: ['id', 'title', 'description', 'source', 'ui', 'defaultSort', 'columns', 'qualityNotes'],
   source: ['csv', 'originalFileName', 'expectRows', 'sha256', 'citation'],
-  ui: ['searchPlaceholder', 'pageSize'],
+  ui: ['searchPlaceholder', 'helpText', 'pageSize'],
   column: [
     'header', 'key', 'label', 'type', 'search', 'filter', 'sort', 'role',
     'lang', 'expectAscii', 'glosses',
@@ -139,6 +141,13 @@ export function validateConfig(config, context = {}) {
       noUnknown(u, FIELDS.ui, 'ui');
       if ('searchPlaceholder' in u && !isNonEmptyString(u.searchPlaceholder)) {
         fail('ui.searchPlaceholder', `must be a non-empty string (got ${show(u.searchPlaceholder)})`);
+      }
+      if ('helpText' in u) {
+        if (!isNonEmptyString(u.helpText)) {
+          fail('ui.helpText', `must be a non-empty string (got ${show(u.helpText)})`);
+        } else if ([...u.helpText].length > HELP_TEXT_MAX) {
+          fail('ui.helpText', `must be at most ${HELP_TEXT_MAX} characters (got ${[...u.helpText].length})`);
+        }
       }
       if ('pageSize' in u) {
         const n = u.pageSize;
