@@ -410,6 +410,7 @@ All runtime files are plain browser ES modules. They import no package and no `n
 - [ ] 3.2 App config
   - `apps/broadcast-1965/archive.config.json`: the 6 columns, English labels with units (`Power (W)`, `Wavelength (m)`, `Frequency (kHz)`), searchable `city`, `station`, `ownership`, facets for city and ownership, ranges for power, frequency and wavelength, `expectRows: 569`, `sha256` pinned, citation string verbatim.
   - If any needed behaviour is missing, change `shared/` (never the app folder), add a Core test, add a task to the Core list, and run `npm run verify:apps`.
+  - **Carried from 2.9 (owner-approved):** the Data page lists an untitled row with the values of its `subtitle` columns, so data row 516 reads `Data row 516 (City: TIENTSIN; Frequency (kHz): 920)` (requirement 11.5). Give the `city` and `freq_khz` columns the `subtitle` role. Add a `qualityNotes` entry about `power_w` that says power is not listed for many records, so the Data page shows it beside the missing count (requirement 11.4). The owner approves the wording. The note is explanation only. The number (273 of 569, 48%) comes from the build report and is not typed into the config.
   - Done when: `npm run build -- --app broadcast-1965` succeeds and the folder holds only the allowed files.
   - _Requirements: 11.1 to 11.3, 11.6, 1.x, 2.7, 2.8_
 
@@ -441,6 +442,7 @@ All runtime files are plain browser ES modules. They import no package and no `n
 
 - [ ] 4.2 App config
   - `apps/ming-print-index/archive.config.json`: 11 columns with the exact labels from requirement 12.1, `header` values in Chinese, `lang: zh-Hant` on Chinese text columns, `expectAscii` on `书名拼音`, searchable title, pinyin, county, printer, facets for Pinyin Initial, Source Section, Source, County, Printer, glosses for the two Source values, `qualityNotes` containing the "error in the source index, not in the CSV" statement for the pinyin column, `expectRows: 10021`, `sha256` pinned, citation string verbatim, default sort by Title in Pinyin.
+  - **Carried from 2.9 (owner-approved):** `expectAscii: true` on `书名拼音` makes the Data page report the 45 rows with non-ASCII characters in it. The `qualityNotes` entry for `title_pinyin` must say that the 665-character value on data row 1872 is an error in the source index and not in the CSV file (requirement 12.8). The Data page shows it in the same row as the 665. The title (`高季迪賦姑蘇雜咏一卷`) comes from the build report and is not typed into the config. The original header of the pinyin column is Chinese, and the config has no header language, so that header carries no `lang`. That is accepted.
   - Changes the app needs that the template lacks (for example `ui.helpText` for the traditional-character note) go into `shared/` with a Core test. The Broadcast app is then re-verified (task 4.6).
   - **Carried from 2.3 (owner-approved):** the Ming help text covers quoted-phrase search (requirement 3.9). It says that `"pi tan"` is an exact substring with its inner spaces as typed, and that it can match inside `pi tang`. The general sentence is in the list view (2.7). The Ming text gives the pinyin example.
   - _Requirements: 12.1 to 12.6, 12.9_
